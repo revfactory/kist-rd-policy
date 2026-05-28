@@ -1,0 +1,5 @@
+.DS_Store
+.claude/
+.antigravitycli/
+node_modules/
+*.log

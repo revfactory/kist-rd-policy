@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KIST 2026 R&D 정책 보고서 — 국가전략기술 예산과 Post-PBS 대응전략</title>
+<meta name="description" content="2026 국가전략기술 R&D 예산 35.5조원과 Post-PBS 출연연 대응전략 — KIST 이사회 정책 보고서 인터랙티브 시각화" />
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+
+<!-- Pretendard -->
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+<!-- Tailwind CSS via Play CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<!-- Lucide icons -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'system-ui', 'sans-serif']
+      },
+      colors: {
+        ink: {
+          900: '#05070d',
+          800: '#0a0e1a',
+          700: '#11172a',
+          600: '#1a2238',
+          500: '#243054'
+        },
+        neon: {
+          cyan: '#00e5ff',
+          blue: '#3b82f6',
+          purple: '#a855f7',
+          pink: '#ec4899',
+          green: '#10ffa1',
+          amber: '#fbbf24'
+        }
+      }
+    }
+  }
+}
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #05070d;
+    color: #e5e7eb;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+    overflow-x: hidden;
+    letter-spacing: -0.01em;
+  }
+
+  /* Background canvas */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -2;
+    pointer-events: none;
+  }
+  /* Gradient mesh layer */
+  .mesh-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(0, 229, 255, 0.12), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.12), transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.10), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.08), transparent 40%);
+    animation: meshShift 24s ease-in-out infinite alternate;
+  }
+  @keyframes meshShift {
+    0%   { transform: translate(0,0) scale(1); filter: hue-rotate(0deg); }
+    50%  { transform: translate(-2%, 1%) scale(1.05); filter: hue-rotate(8deg); }
+    100% { transform: translate(2%, -1%) scale(1.08); filter: hue-rotate(-6deg); }
+  }
+
+  .glass {
+    background: rgba(17, 23, 42, 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .glass-strong {
+    background: rgba(10, 14, 26, 0.78);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #00e5ff 0%, #a855f7 60%, #ec4899 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gradient-text-cy {
+    background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gradient-border {
+    position: relative;
+    background: linear-gradient(#0b1020, #0b1020) padding-box,
+                linear-gradient(135deg, rgba(0,229,255,0.5), rgba(168,85,247,0.5)) border-box;
+    border: 1px solid transparent;
+  }
+
+  .card-hover {
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s;
+    will-change: transform;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px -20px rgba(0, 229, 255, 0.25), 0 8px 20px -8px rgba(168, 85, 247, 0.2);
+    border-color: rgba(0, 229, 255, 0.35);
+  }
+
+  .glow-cyan { box-shadow: 0 0 40px -10px rgba(0, 229, 255, 0.45); }
+  .glow-purple { box-shadow: 0 0 40px -10px rgba(168, 85, 247, 0.45); }
+
+  .nav-link {
+    position: relative;
+    transition: color .25s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: -6px;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #00e5ff, #a855f7);
+    transition: width .3s;
+  }
+  .nav-link:hover { color: #00e5ff; }
+  .nav-link:hover::after { width: 100%; }
+  .nav-link.active { color: #00e5ff; }
+  .nav-link.active::after { width: 100%; }
+
+  /* Reveal animation default state */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  /* Pulse for hero badge */
+  @keyframes pulseRing {
+    0%   { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.5); }
+    100% { box-shadow: 0 0 0 18px rgba(0, 229, 255, 0); }
+  }
+  .pulse-ring {
+    animation: pulseRing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Timeline */
+  .timeline-dot {
+    transition: transform .3s, background .3s, box-shadow .3s;
+  }
+  .timeline-item:hover .timeline-dot {
+    transform: scale(1.5);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.8);
+  }
+  .timeline-item:hover .timeline-content {
+    border-color: rgba(0, 229, 255, 0.5);
+    transform: translateY(-2px);
+  }
+
+  /* Scenario probability bars */
+  .prob-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+    position: relative;
+  }
+  .prob-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    width: 0;
+    transition: width 1.6s cubic-bezier(.2,.7,.2,1);
+  }
+
+  /* SWOT cells hover */
+  .swot-cell {
+    transition: transform .3s, background .3s, border-color .3s;
+  }
+  .swot-cell:hover {
+    transform: translateY(-3px) scale(1.01);
+  }
+
+  /* Cluster cards */
+  .cluster-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .cluster-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: conic-gradient(from 0deg, transparent, var(--glow), transparent 30%);
+    opacity: 0;
+    transition: opacity .5s;
+    z-index: 0;
+    animation: rotateGlow 6s linear infinite;
+  }
+  .cluster-card:hover::before { opacity: 0.5; }
+  @keyframes rotateGlow {
+    to { transform: rotate(360deg); }
+  }
+  .cluster-card > * { position: relative; z-index: 1; }
+
+  /* Chart container */
+  .chart-wrap {
+    position: relative;
+    height: 360px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0a0e1a; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #1a2238, #243054);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+  /* Selection */
+  ::selection { background: rgba(0, 229, 255, 0.3); color: #fff; }
+
+  /* Print friendly */
+  @media print {
+    #bg-canvas, .mesh-bg, nav { display: none !important; }
+    body { background: white; color: black; }
+  }
+
+  /* Hero animated title */
+  .hero-title-line {
+    display: block;
+    overflow: hidden;
+  }
+  .hero-title-line > span {
+    display: inline-block;
+    transform: translateY(110%);
+  }
+
+  /* KPI counters */
+  .kpi-value {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Marquee */
+  .marquee {
+    display: flex;
+    gap: 3rem;
+    animation: marquee 35s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Section dividers */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), transparent);
+    margin: 0;
+  }
+
+  /* Number badge */
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #00e5ff, #a855f7);
+    color: #0a0e1a;
+    font-weight: 800;
+  }
+
+  /* Tab buttons for budget */
+  .tab-btn {
+    transition: all .25s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(0,229,255,0.18), rgba(168,85,247,0.18));
+    border-color: rgba(0, 229, 255, 0.45);
+    color: #00e5ff;
+  }
+
+  /* Bento grid hover */
+  .bento {
+    transition: background .35s, border-color .35s, transform .35s;
+  }
+  .bento:hover {
+    background: rgba(17, 23, 42, 0.7);
+    border-color: rgba(0, 229, 255, 0.3);
+    transform: translateY(-4px);
+  }
+
+  /* Hide scrollbar for horizontal scroll */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Floating icon */
+  .float-icon {
+    animation: floaty 5s ease-in-out infinite;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* Glow underline */
+  .glow-underline {
+    position: relative;
+    display: inline-block;
+  }
+  .glow-underline::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, transparent);
+    filter: blur(0.5px);
+  }
+
+  /* Scroll progress bar */
+  #scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #00e5ff, #a855f7, #ec4899);
+    z-index: 60;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+    transition: width 0.1s linear;
+  }
+
+  /* Back to top */
+  #back-to-top {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: 48px; height: 48px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #00e5ff, #a855f7);
+    color: #0a0e1a;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+    pointer-events: none;
+    transition: all .35s cubic-bezier(.2,.7,.2,1);
+    z-index: 55;
+    box-shadow: 0 10px 30px -8px rgba(0,229,255,0.6);
+  }
+  #back-to-top.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  #back-to-top:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 15px 35px -8px rgba(0,229,255,0.8);
+  }
+
+  /* Mobile menu */
+  #mobile-menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 13, 0.92);
+    backdrop-filter: blur(20px);
+    z-index: 49;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #mobile-menu.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #mobile-menu a {
+    font-size: 2rem;
+    font-weight: 800;
+    padding: 0.5rem 0;
+    color: #e5e7eb;
+    transition: color .25s;
+  }
+  #mobile-menu a:hover { color: #00e5ff; }
+
+  /* Keyboard hint pill */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    color: #d1d5db;
+  }
+
+  /* Hero 3D parallax */
+  .hero-parallax {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+
+  /* Print styles enhanced */
+  @media print {
+    #bg-canvas, .mesh-bg, nav, #back-to-top, #scroll-progress, #mobile-menu, .marquee { display: none !important; }
+    body { background: white; color: black; }
+    section { page-break-inside: avoid; }
+  }
+
+  /* References / appendix list */
+  .ref-item {
+    transition: background .25s, border-color .25s, transform .25s;
+  }
+  .ref-item:hover {
+    background: rgba(17, 23, 42, 0.6);
+    border-color: rgba(0, 229, 255, 0.3);
+    transform: translateX(4px);
+  }
+</style>
+</head>
+<body class="font-sans">
+
+<!-- Scroll progress bar -->
+<div id="scroll-progress"></div>
+
+<!-- Back to top button -->
+<button id="back-to-top" aria-label="맨 위로" title="맨 위로 (G)">
+  <i data-lucide="arrow-up" class="w-5 h-5"></i>
+</button>
+
+<!-- Mobile menu overlay -->
+<div id="mobile-menu">
+  <button class="absolute top-6 right-6 w-12 h-12 rounded-full glass flex items-center justify-center" aria-label="닫기" onclick="toggleMobileMenu()">
+    <i data-lucide="x" class="w-6 h-6"></i>
+  </button>
+  <nav class="flex flex-col items-center gap-2 text-center">
+    <a href="#summary" onclick="toggleMobileMenu()">개요</a>
+    <a href="#timeline" onclick="toggleMobileMenu()">정책 환경</a>
+    <a href="#budget" onclick="toggleMobileMenu()">예산 분석</a>
+    <a href="#postpbs" onclick="toggleMobileMenu()">Post-PBS</a>
+    <a href="#kist" onclick="toggleMobileMenu()">KIST 전략</a>
+    <a href="#intl" onclick="toggleMobileMenu()">국제 비교</a>
+    <a href="#scenarios" onclick="toggleMobileMenu()">시나리오</a>
+    <a href="#actions" onclick="toggleMobileMenu()">권고</a>
+    <a href="#appendix" onclick="toggleMobileMenu()">부록</a>
+    <div class="mt-8 flex items-center gap-2 text-xs text-gray-500">
+      <span class="kbd">1</span> ~ <span class="kbd">9</span> 섹션 이동
+      <span class="mx-2">·</span>
+      <span class="kbd">G</span> 맨 위로
+    </div>
+  </nav>
+</div>
+
+<!-- Animated particle background -->
+<canvas id="bg-canvas"></canvas>
+<div class="mesh-bg"></div>
+
+<!-- ====================== NAV ====================== -->
+<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" id="topnav">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-3 group">
+      <div class="relative">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neon-cyan via-neon-blue to-neon-purple flex items-center justify-center font-black text-ink-900 text-lg">K</div>
+        <div class="absolute inset-0 rounded-lg bg-gradient-to-br from-neon-cyan to-neon-purple blur-md opacity-50 -z-10 group-hover:opacity-80 transition"></div>
+      </div>
+      <div class="leading-tight">
+        <div class="text-sm font-bold tracking-wide">KIST 정책보고서</div>
+        <div class="text-[10px] text-gray-400 tracking-widest uppercase">2026 R&D · Post-PBS</div>
+      </div>
+    </a>
+    <div class="hidden lg:flex items-center gap-7 text-sm text-gray-300">
+      <a href="#summary" class="nav-link">개요</a>
+      <a href="#timeline" class="nav-link">정책 환경</a>
+      <a href="#budget" class="nav-link">예산 분석</a>
+      <a href="#postpbs" class="nav-link">Post-PBS</a>
+      <a href="#kist" class="nav-link">KIST 전략</a>
+      <a href="#scenarios" class="nav-link">시나리오</a>
+      <a href="#actions" class="nav-link">권고</a>
+      <a href="#appendix" class="nav-link">부록</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/10 hover:border-neon-cyan hover:bg-neon-cyan/5 transition" aria-label="인쇄 / PDF로 저장" title="인쇄 / PDF로 저장 (Ctrl+P)">
+        <i data-lucide="printer" class="w-4 h-4 text-gray-300"></i>
+      </button>
+      <a href="#actions" class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-ink-900 bg-gradient-to-r from-neon-cyan to-neon-purple hover:shadow-lg hover:shadow-neon-cyan/30 transition">
+        이사회 의결 5항
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </a>
+      <button onclick="toggleMobileMenu()" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/10" aria-label="메뉴">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ====================== HERO ====================== -->
+<section id="hero" class="relative min-h-screen flex flex-col justify-center pt-24 pb-16">
+  <div class="max-w-7xl mx-auto px-6 w-full">
+
+    <!-- Top badge -->
+    <div class="flex items-center gap-3 mb-8">
+      <span class="relative flex h-3 w-3">
+        <span class="absolute inline-flex h-full w-full rounded-full bg-neon-cyan opacity-75 pulse-ring"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-neon-cyan"></span>
+      </span>
+      <span class="text-xs tracking-[0.25em] uppercase text-gray-400">v1.1 · 2026-05-27 · 이사회 의결자료</span>
+      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neon-green/15 text-neon-green border border-neon-green/30">QA PASS</span>
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-5xl md:text-7xl lg:text-[88px] font-black leading-[1.02] tracking-tight mb-8">
+      <span class="hero-title-line"><span class="text-white">2026 국가전략기술</span></span>
+      <span class="hero-title-line"><span class="gradient-text">R&D 예산 배분</span></span>
+      <span class="hero-title-line"><span class="text-white">과 Post-PBS</span></span>
+      <span class="hero-title-line"><span class="gradient-text-cy">출연연 대응전략</span></span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="max-w-3xl text-lg md:text-xl text-gray-300 leading-relaxed mb-10 reveal">
+      정부 R&D 예산 <b class="text-neon-cyan">35.5조원</b>·12대 전략기술 <b class="text-neon-purple">8.6조원</b>의 양적 회복과,
+      1996년 도입 후 30년간 출연연 운영의 근간이었던 <b class="text-neon-amber">PBS</b>의 단계적 폐지가
+      동시에 진행되는 한국 R&D 체계의 분기점을 분석합니다.
+    </p>
+
+    <!-- KPI grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 mb-12">
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-3">
+          <i data-lucide="trending-up" class="w-5 h-5 text-neon-cyan"></i>
+          <span class="text-[10px] tracking-widest text-gray-500">YoY</span>
+        </div>
+        <div class="text-3xl md:text-4xl font-black kpi-value">
+          <span data-counter data-target="35.5" data-decimals="1">0</span>
+          <span class="text-base font-medium text-gray-400">조원</span>
+        </div>
+        <div class="text-sm text-gray-400 mt-2">정부 R&D 총예산</div>
+        <div class="text-xs text-neon-green mt-1 font-semibold">+19.9% · 역대 최대</div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-3">
+          <i data-lucide="layers-3" class="w-5 h-5 text-neon-purple"></i>
+          <span class="text-[10px] tracking-widest text-gray-500">12 FIELDS</span>
+        </div>
+        <div class="text-3xl md:text-4xl font-black kpi-value">
+          <span data-counter data-target="8.6" data-decimals="1">0</span>
+          <span class="text-base font-medium text-gray-400">조원</span>
+        </div>
+        <div class="text-sm text-gray-400 mt-2">12대 전략기술</div>
+        <div class="text-xs text-neon-purple mt-1 font-semibold">+30% · 정부 R&D 24%</div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-3">
+          <i data-lucide="cpu" class="w-5 h-5 text-neon-pink"></i>
+          <span class="text-[10px] tracking-widest text-gray-500">AI R&D</span>
+        </div>
+        <div class="text-3xl md:text-4xl font-black kpi-value">
+          <span data-counter data-target="2.3" data-decimals="1">0</span>
+          <span class="text-base font-medium text-gray-400">조원</span>
+        </div>
+        <div class="text-sm text-gray-400 mt-2">AI 직접 예산</div>
+        <div class="text-xs text-neon-pink mt-1 font-semibold">+109% · 2배 가속</div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-3">
+          <i data-lucide="shield-check" class="w-5 h-5 text-neon-amber"></i>
+          <span class="text-[10px] tracking-widest text-gray-500">2030 TARGET</span>
+        </div>
+        <div class="text-3xl md:text-4xl font-black kpi-value">
+          <span data-counter data-target="80" data-decimals="0">0</span>
+          <span class="text-base font-medium text-gray-400">%</span>
+        </div>
+        <div class="text-sm text-gray-400 mt-2">인건비 출연금 비중</div>
+        <div class="text-xs text-neon-amber mt-1 font-semibold">2024년 35% → 80%</div>
+      </div>
+    </div>
+
+    <!-- CTAs -->
+    <div class="flex flex-wrap items-center gap-4 reveal">
+      <a href="#summary" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-neon-cyan to-neon-purple text-ink-900 font-bold hover:shadow-2xl hover:shadow-neon-cyan/30 transition">
+        보고서 살펴보기
+        <i data-lucide="arrow-down" class="w-4 h-4"></i>
+      </a>
+      <a href="#kist" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/15 hover:border-neon-cyan hover:bg-neon-cyan/5 transition text-sm font-semibold">
+        <i data-lucide="target" class="w-4 h-4"></i>
+        KIST 임무 클러스터
+      </a>
+      <a href="#scenarios" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/15 hover:border-neon-purple hover:bg-neon-purple/5 transition text-sm font-semibold">
+        <i data-lucide="git-branch" class="w-4 h-4"></i>
+        3대 시나리오
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center text-gray-500 text-xs">
+    <span class="tracking-widest mb-2">SCROLL</span>
+    <div class="w-px h-12 bg-gradient-to-b from-neon-cyan to-transparent"></div>
+  </div>
+</section>
+
+<!-- ====================== MARQUEE ====================== -->
+<div class="relative py-6 border-y border-white/5 overflow-hidden">
+  <div class="marquee text-sm text-gray-500 whitespace-nowrap">
+    <span class="flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4 text-neon-cyan"></i> NSTC 전원회의 2025-08-22</span>
+    <span class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4 text-neon-purple"></i> 국가전략기술 육성에 관한 특별법 (2023-09-22 시행)</span>
+    <span class="flex items-center gap-3"><i data-lucide="banknote" class="w-4 h-4 text-neon-amber"></i> 국회 본회의 확정 35.5조원 (2025-12-02)</span>
+    <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-neon-pink"></i> 전략연구사업 5,000억 신설</span>
+    <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 text-neon-green"></i> NST 산하 25개 출연연</span>
+    <span class="flex items-center gap-3"><i data-lucide="globe" class="w-4 h-4 text-neon-cyan"></i> 헬름홀츠 · AIST · VTT · CEA 벤치마크</span>
+    <!-- duplicated for seamless loop -->
+    <span class="flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4 text-neon-cyan"></i> NSTC 전원회의 2025-08-22</span>
+    <span class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4 text-neon-purple"></i> 국가전략기술 육성에 관한 특별법 (2023-09-22 시행)</span>
+    <span class="flex items-center gap-3"><i data-lucide="banknote" class="w-4 h-4 text-neon-amber"></i> 국회 본회의 확정 35.5조원 (2025-12-02)</span>
+    <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-neon-pink"></i> 전략연구사업 5,000억 신설</span>
+    <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 text-neon-green"></i> NST 산하 25개 출연연</span>
+    <span class="flex items-center gap-3"><i data-lucide="globe" class="w-4 h-4 text-neon-cyan"></i> 헬름홀츠 · AIST · VTT · CEA 벤치마크</span>
+  </div>
+</div>
+
+<!-- ====================== EXECUTIVE SUMMARY ====================== -->
+<section id="summary" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-cyan uppercase mb-4">Executive Summary</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">7대 <span class="gradient-text">핵심 결론</span></h2>
+      <p class="max-w-3xl text-gray-400">2025년 8월 NSTC 의결과 12월 국회 확정 예산, 그리고 10월 1일 과기정통부 공청회의 Post-PBS 개편안이 KIST를 비롯한 출연연에 미치는 영향을 종합 진단합니다.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- 1 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal lg:col-span-1">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">1</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">예산 환경</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">역대 최대 35.5조원, V자 반등 완료</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">2026년 정부 R&D는 +19.9%(+5.9조원) 증액으로 2024년 -13.7% 충격 이후 V자 반등이 완성됨.</p>
+      </div>
+
+      <!-- 2 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal lg:col-span-2">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">2</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">12대 전략기술</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">8.6조원 · +30% 증액 — 정부 R&D 내 비중 24% 도달</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">「국가전략기술 육성에 관한 특별법」(2023-09-22 시행) 기반. AI 직접예산 +109%, 양자 +50% 이상 가파른 증가.</p>
+      </div>
+
+      <!-- 3 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal lg:col-span-2">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">3</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">Post-PBS</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">30년 만의 재정구조 전환 — 인건비 출연금 35% → 80%</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">1996년 도입된 PBS가 2025-10-01 공청회를 통해 단계적 폐지 공식화. 5년 단계 폐지 로드맵, 전략연구사업 5,000억원 신설.</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">4</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">KIST 위상</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">12대 전략기술 7개 분야 정합성</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">AI반도체·차세대통신·첨단바이오·차세대원자력·이차전지·수소·양자 최소 7개 분야 임무 협약 잠재 후보.</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">5</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">단기 액션</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">2026~2027 즉시 실행</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">① ISD 기관장 직속 격상, ② 종료 정부수탁 재원 이관 협상, ③ 임무 클러스터 3개 재편안. 2026 Q4 완수.</p>
+      </div>
+
+      <!-- 6 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">6</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">중장기 액션</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">헬름홀츠형 2단계 평가 자체 시범</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">2028년 5년 임무 협약 1차 체결, IAB 신설로 평가 객관성·국제 협력 강화.</p>
+      </div>
+
+      <!-- 7 -->
+      <div class="glass rounded-2xl p-7 card-hover reveal lg:col-span-3">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="num-badge">7</span>
+          <span class="text-xs uppercase tracking-widest text-gray-500">리스크 · 의결 대상</span>
+        </div>
+        <h3 class="text-xl font-bold mb-3 text-white">정치 변화 · 인력 유출 · 기관 통폐합 3대 위험 — 이사회 보완 장치 5항 의결 필요</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">기준 시나리오(50%)에서 80% 도달 가능. 비관 시나리오(25%)에서는 정권 교체로 인한 PBS 폐지 후퇴 위험 존재. 임무 협약 법제화·인건비 안정화 조기 신호·임무 PI 트랙 신설 의결 대상.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== TIMELINE ====================== -->
+<section id="timeline" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-purple uppercase mb-4">Ⅰ. 정책 환경과 거버넌스</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">정책 결정 <span class="gradient-text">타임라인</span></h2>
+      <p class="max-w-3xl text-gray-400">2025-07 PBS 폐지 공식화부터 2026 정부예산 확정, Post-PBS 공청회까지 — 한국 R&D 체계 전환의 결정적 순간들.</p>
+    </div>
+
+    <div class="relative">
+      <!-- vertical line -->
+      <div class="absolute left-4 md:left-1/2 md:-translate-x-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-neon-cyan/40 to-transparent"></div>
+
+      <div class="space-y-10" id="timeline-list">
+        <!-- items inserted via JS for cleanliness -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== BUDGET ANALYSIS ====================== -->
+<section id="budget" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-cyan uppercase mb-4">Ⅱ. 2026 R&D 예산 정량 분석</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">예산 <span class="gradient-text-cy">정량 분석</span></h2>
+      <p class="max-w-3xl text-gray-400">정부 R&D 5개년 추이, 12대 전략기술 분야별 배분, 부처별 분해, 출연연 PBS 전환 시뮬레이션을 상호작용형 차트로 살펴봅니다.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 mb-8" id="budget-tabs">
+      <button class="tab-btn active px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-tab="trend">5개년 추이</button>
+      <button class="tab-btn px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-tab="fields">12대 분야</button>
+      <button class="tab-btn px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-tab="ministry">부처별 배분</button>
+      <button class="tab-btn px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-tab="pbs">PBS 전환 시뮬</button>
+    </div>
+
+    <!-- Chart cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Main chart -->
+      <div class="lg:col-span-2 glass rounded-2xl p-6 md:p-8 reveal">
+        <div class="flex items-start justify-between mb-5">
+          <div>
+            <h3 class="text-xl font-bold" id="chart-title">정부 R&D 총예산 5개년 추이</h3>
+            <p class="text-xs text-gray-500 mt-1" id="chart-sub">2022 → 2026 · 단위: 조원 · −13.7% 충격 후 V자 반등</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-gray-400">
+            <span class="w-2 h-2 rounded-full bg-neon-cyan"></span>
+            <span>정부 R&D</span>
+            <span class="w-2 h-2 rounded-full bg-neon-purple ml-3"></span>
+            <span>주요 R&D</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="mainChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Side info / chart -->
+      <div class="glass rounded-2xl p-6 md:p-8 reveal flex flex-col">
+        <h3 class="text-lg font-bold mb-2">사업유형별 증가율</h3>
+        <p class="text-xs text-gray-500 mb-4">2026 YoY · 단위 %</p>
+        <div class="chart-wrap flex-1">
+          <canvas id="sideChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- bento KPI -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      <div class="bento glass rounded-xl p-5">
+        <div class="text-xs text-gray-500 mb-1">기초연구</div>
+        <div class="text-2xl font-black text-white">3.4<span class="text-sm text-gray-500">조</span></div>
+        <div class="text-xs text-neon-cyan mt-1">+15.6%</div>
+      </div>
+      <div class="bento glass rounded-xl p-5">
+        <div class="text-xs text-gray-500 mb-1">출연금</div>
+        <div class="text-2xl font-black text-white">4.0<span class="text-sm text-gray-500">조</span></div>
+        <div class="text-xs text-neon-amber mt-1">+2.6% (정체)</div>
+      </div>
+      <div class="bento glass rounded-xl p-5">
+        <div class="text-xs text-gray-500 mb-1">국방과학기술</div>
+        <div class="text-2xl font-black text-white">3.9<span class="text-sm text-gray-500">조</span></div>
+        <div class="text-xs text-neon-pink mt-1">+21.9%</div>
+      </div>
+      <div class="bento glass rounded-xl p-5">
+        <div class="text-xs text-gray-500 mb-1">우주항공청</div>
+        <div class="text-2xl font-black text-white">1.12<span class="text-sm text-gray-500">조</span></div>
+        <div class="text-xs text-neon-purple mt-1">우주 1조원 시대</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== POST-PBS ====================== -->
+<section id="postpbs" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-pink uppercase mb-4">Ⅲ. Post-PBS 출연연 영향 분석</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">SWOT × <span class="gradient-text">4유형 영향</span></h2>
+      <p class="max-w-3xl text-gray-400">30년간 출연연 운영의 근간이었던 PBS의 단계적 폐지가 25개 출연연에 미치는 영향을 SWOT 프레임과 4유형별로 차별 분석합니다.</p>
+    </div>
+
+    <!-- SWOT 2x2 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+      <div class="swot-cell glass rounded-2xl p-7 border border-neon-cyan/20 reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-lg bg-neon-cyan/15 flex items-center justify-center">
+            <i data-lucide="zap" class="w-5 h-5 text-neon-cyan"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-cyan">Strengths</div>
+            <h3 class="text-xl font-bold">강점</h3>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-300">
+          <li class="flex gap-2"><span class="text-neon-cyan">●</span> 30년 축적된 분야별 고유 전문성</li>
+          <li class="flex gap-2"><span class="text-neon-cyan">●</span> 25개 기관 융합 가능성</li>
+          <li class="flex gap-2"><span class="text-neon-cyan">●</span> 국가 R&D 인프라 (연구장비·인력) 보유</li>
+        </ul>
+      </div>
+
+      <div class="swot-cell glass rounded-2xl p-7 border border-neon-amber/20 reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-lg bg-neon-amber/15 flex items-center justify-center">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-neon-amber"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-amber">Weaknesses</div>
+            <h3 class="text-xl font-bold">약점</h3>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-300">
+          <li class="flex gap-2"><span class="text-neon-amber">●</span> PBS 적응으로 인한 단기 성과 체질화</li>
+          <li class="flex gap-2"><span class="text-neon-amber">●</span> 과제관리 인력 비대 (30~40%)</li>
+          <li class="flex gap-2"><span class="text-neon-amber">●</span> 기관 미션의 시대 변화 대비 모호성</li>
+        </ul>
+      </div>
+
+      <div class="swot-cell glass rounded-2xl p-7 border border-neon-green/20 reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-lg bg-neon-green/15 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5 text-neon-green"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-green">Opportunities</div>
+            <h3 class="text-xl font-bold">기회</h3>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-300">
+          <li class="flex gap-2"><span class="text-neon-green">●</span> 출연금 비중 확대 → 장기·기초연구 가능</li>
+          <li class="flex gap-2"><span class="text-neon-green">●</span> 12대 전략기술 임무 협약으로 위상 격상</li>
+          <li class="flex gap-2"><span class="text-neon-green">●</span> NST 공통행정 통합으로 연구 몰입 시간 확보</li>
+          <li class="flex gap-2"><span class="text-neon-green">●</span> 미·중 기술경쟁 속 국가 임무 명확화</li>
+        </ul>
+      </div>
+
+      <div class="swot-cell glass rounded-2xl p-7 border border-neon-pink/20 reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-lg bg-neon-pink/15 flex items-center justify-center">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-neon-pink"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-pink">Threats</div>
+            <h3 class="text-xl font-bold">위협</h3>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-300">
+          <li class="flex gap-2"><span class="text-neon-pink">●</span> 평가 미충족 시 출연금 삭감 위험</li>
+          <li class="flex gap-2"><span class="text-neon-pink">●</span> 부처 간 임무 협약 갈등으로 추진 지연</li>
+          <li class="flex gap-2"><span class="text-neon-pink">●</span> 정치 변화(정권·국정과제 변동) 리스크</li>
+          <li class="flex gap-2"><span class="text-neon-pink">●</span> 임무 정의 협소화 시 비임무 분야 공동화</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 4유형 영향 -->
+    <h3 class="text-2xl font-bold mb-6 reveal">4유형별 차별 영향</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bento glass rounded-2xl p-6 reveal">
+        <div class="text-xs tracking-widest text-neon-cyan mb-2">기회 우위</div>
+        <h4 class="font-bold text-lg mb-2">기초·기반</h4>
+        <p class="text-xs text-gray-500 mb-3">KIST · KBSI · KASI · KRIBB · KISTI</p>
+        <p class="text-sm text-gray-300 leading-relaxed">장기 기초연구 친화 환경, 블록펀딩 적합</p>
+      </div>
+      <div class="bento glass rounded-2xl p-6 reveal">
+        <div class="text-xs tracking-widest text-neon-amber mb-2">균형</div>
+        <h4 class="font-bold text-lg mb-2">산업기술</h4>
+        <p class="text-xs text-gray-500 mb-3">ETRI · KIMM · KERI · KIMS · KITECH</p>
+        <p class="text-sm text-gray-300 leading-relaxed">산업 수탁·민간 협력 모델 유지, 수탁→임무 전환 부담</p>
+      </div>
+      <div class="bento glass rounded-2xl p-6 reveal">
+        <div class="text-xs tracking-widest text-neon-green mb-2">기회 우위</div>
+        <h4 class="font-bold text-lg mb-2">에너지·환경</h4>
+        <p class="text-xs text-gray-500 mb-3">KIER · KAERI · KIGAM · KICT · KRISS</p>
+        <p class="text-sm text-gray-300 leading-relaxed">정책 수요 임무(원자력·CCUS·수소) 명확</p>
+      </div>
+      <div class="bento glass rounded-2xl p-6 reveal">
+        <div class="text-xs tracking-widest text-neon-purple mb-2">기회</div>
+        <h4 class="font-bold text-lg mb-2">정보·계측</h4>
+        <p class="text-xs text-gray-500 mb-3">KISTI · KRISS · ETRI 일부</p>
+        <p class="text-sm text-gray-300 leading-relaxed">NST 통합 GPU 등 공통 인프라 수혜</p>
+      </div>
+    </div>
+
+    <!-- PBS dependence table -->
+    <div class="glass rounded-2xl p-6 md:p-8 mt-10 reveal">
+      <div class="flex items-start justify-between mb-6 flex-wrap gap-4">
+        <div>
+          <h3 class="text-xl font-bold">주요 출연연별 PBS 의존도</h3>
+          <p class="text-xs text-gray-500 mt-1">인건비 기준 · 2024 추정 · 출연금 비중 / 정부수탁(PBS) 비중</p>
+        </div>
+        <div class="text-xs text-gray-500">호버하여 상세 보기</div>
+      </div>
+      <div id="pbs-bars" class="space-y-3"></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== KIST CLUSTERS ====================== -->
+<section id="kist" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-cyan uppercase mb-4">Ⅳ. KIST 특수 고려사항</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">3대 <span class="gradient-text">임무 클러스터</span></h2>
+      <p class="max-w-3xl text-gray-400">KIST는 12대 전략기술 중 7개 분야 정합성과 출연금 비중 우위(약 65%)를 보유한 시범기관. 7개 분야를 3개 임무 클러스터로 재편하여 정부 협상·평가·예산 배분의 표준 모델을 제시합니다.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+      <!-- Cluster 1 -->
+      <div class="cluster-card glass-strong rounded-3xl p-8 card-hover" style="--glow: rgba(0,229,255,0.6)">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-blue flex items-center justify-center text-2xl font-black text-ink-900">①</div>
+          <span class="text-xs px-3 py-1 rounded-full bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30">1순위</span>
+        </div>
+        <h3 class="text-2xl font-bold mb-2">디지털·AI</h3>
+        <p class="text-sm text-gray-400 mb-5">AI 기반 차세대 컴퓨팅·통신·센싱</p>
+        <div class="space-y-2 mb-6">
+          <div class="text-xs text-gray-500 uppercase tracking-widest mb-2">포함 분야</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">AI반도체</span>
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">차세대통신</span>
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">양자</span>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5">
+          <div class="text-xs text-gray-500 mb-2">KIST 내부 부서</div>
+          <p class="text-sm text-gray-300">차세대반도체연구센터 · 양자정보연구단 · 6G 관련 부서</p>
+        </div>
+      </div>
+
+      <!-- Cluster 2 -->
+      <div class="cluster-card glass-strong rounded-3xl p-8 card-hover" style="--glow: rgba(168,85,247,0.6)">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center text-2xl font-black text-ink-900">②</div>
+          <span class="text-xs px-3 py-1 rounded-full bg-neon-purple/15 text-neon-purple border border-neon-purple/30">1순위</span>
+        </div>
+        <h3 class="text-2xl font-bold mb-2">바이오·헬스</h3>
+        <p class="text-sm text-gray-400 mb-5">AI 신약·뇌과학·디지털 헬스</p>
+        <div class="space-y-2 mb-6">
+          <div class="text-xs text-gray-500 uppercase tracking-widest mb-2">포함 분야</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">첨단바이오</span>
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">의약학</span>
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">뇌과학</span>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5">
+          <div class="text-xs text-gray-500 mb-2">KIST 내부 부서</div>
+          <p class="text-sm text-gray-300">의약학연구소 · 뇌과학연구소</p>
+        </div>
+      </div>
+
+      <!-- Cluster 3 -->
+      <div class="cluster-card glass-strong rounded-3xl p-8 card-hover" style="--glow: rgba(16,255,161,0.6)">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-green to-neon-cyan flex items-center justify-center text-2xl font-black text-ink-900">③</div>
+          <span class="text-xs px-3 py-1 rounded-full bg-neon-green/15 text-neon-green border border-neon-green/30">2순위</span>
+        </div>
+        <h3 class="text-2xl font-bold mb-2">에너지·소재</h3>
+        <p class="text-sm text-gray-400 mb-5">청정에너지·차세대 배터리·SMR 융합</p>
+        <div class="space-y-2 mb-6">
+          <div class="text-xs text-gray-500 uppercase tracking-widest mb-2">포함 분야</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">이차전지</span>
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">수소</span>
+            <span class="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10">차세대원자력</span>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5">
+          <div class="text-xs text-gray-500 mb-2">KIST 내부 부서</div>
+          <p class="text-sm text-gray-300">에너지소재연구단 · 수소연구센터</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12 strategic tech matrix -->
+    <h3 class="text-2xl font-bold mb-6 reveal">12대 국가전략기술 · KIST 정합성 매트릭스</h3>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" id="tech-matrix"></div>
+
+    <!-- IAB -->
+    <div class="mt-12 glass-strong gradient-border rounded-3xl p-8 md:p-10 reveal">
+      <div class="flex items-start gap-5 flex-wrap">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center float-icon">
+          <i data-lucide="globe-2" class="w-7 h-7 text-ink-900"></i>
+        </div>
+        <div class="flex-1 min-w-[280px]">
+          <div class="text-xs tracking-[0.3em] text-neon-cyan uppercase mb-2">International Advisory Board</div>
+          <h3 class="text-3xl font-black mb-3">국제 자문위원회(IAB) 신설</h3>
+          <p class="text-gray-300 max-w-3xl leading-relaxed">헬름홀츠 PoF4의 2단계 평가에서 국제 자문위원이 핵심 역할을 수행. KIST는 종합연구기관 위상과 국제 인지도를 활용해 <b class="text-neon-cyan">한국 최초의 출연연 국제 자문위원회</b>를 신설하여 평가 객관성·국제 협력·임무 협약 시범 표준을 확보.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+        <div class="bento rounded-xl p-4 border border-white/10">
+          <div class="text-xs text-gray-500 mb-1">위원 수</div>
+          <div class="text-xl font-bold">12~15<span class="text-sm text-gray-500">명</span></div>
+        </div>
+        <div class="bento rounded-xl p-4 border border-white/10">
+          <div class="text-xs text-gray-500 mb-1">국제 위원</div>
+          <div class="text-xl font-bold">50<span class="text-sm text-gray-500">% 이상</span></div>
+        </div>
+        <div class="bento rounded-xl p-4 border border-white/10">
+          <div class="text-xs text-gray-500 mb-1">임기</div>
+          <div class="text-xl font-bold">3<span class="text-sm text-gray-500">년 (1회 연임)</span></div>
+        </div>
+        <div class="bento rounded-xl p-4 border border-white/10">
+          <div class="text-xs text-gray-500 mb-1">출범 목표</div>
+          <div class="text-xl font-bold">2027<span class="text-sm text-gray-500">년</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== INTERNATIONAL COMPARISON ====================== -->
+<section id="intl" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-amber uppercase mb-4">국제 비교</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">글로벌 출연연 <span class="gradient-text">거버넌스</span></h2>
+      <p class="max-w-3xl text-gray-400">독일 헬름홀츠 PoF4, 일본 AIST 제6기 중장기목표, 핀란드 VTT 코어펀딩, 프랑스 CEA 다년 COP 체계를 한국 Post-PBS 목표와 비교합니다.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-3xl">🇩🇪</div>
+          <span class="text-[10px] uppercase tracking-widest text-gray-500">2021~2027</span>
+        </div>
+        <h3 class="text-xl font-bold mb-1">헬름홀츠</h3>
+        <p class="text-xs text-gray-500 mb-4">PoF4 · Programme-oriented Funding</p>
+        <div class="text-xs text-gray-300 space-y-1 leading-relaxed">
+          <div>· 19개 센터 · 6개 연구영역</div>
+          <div>· <b>2단계 평가</b> (센터+영역)</div>
+          <div>· 출연금 비중 약 <b class="text-neon-cyan">70%</b></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-3xl">🇯🇵</div>
+          <span class="text-[10px] uppercase tracking-widest text-gray-500">2025~2030</span>
+        </div>
+        <h3 class="text-xl font-bold mb-1">AIST</h3>
+        <p class="text-xs text-gray-500 mb-4">제6기 중장기목표 (4-1 시행)</p>
+        <div class="text-xs text-gray-300 space-y-1 leading-relaxed">
+          <div>· 4대 사회과제 (CCUS·자원순환·공급망·DX)</div>
+          <div>· <b>실장연구센터</b> 신설</div>
+          <div>· 출연금 비중 약 <b class="text-neon-purple">80%</b></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-3xl">🇫🇮</div>
+          <span class="text-[10px] uppercase tracking-widest text-gray-500">코어펀딩</span>
+        </div>
+        <h3 class="text-xl font-bold mb-1">VTT</h3>
+        <p class="text-xs text-gray-500 mb-4">정부 그랜트 약 1억 유로</p>
+        <div class="text-xs text-gray-300 space-y-1 leading-relaxed">
+          <div>· 절반: EU·아카데미 매칭</div>
+          <div>· 절반: <b>자체 결정 전략</b></div>
+          <div>· 자유 예산 약 <b class="text-neon-green">50%</b></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 card-hover reveal">
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-3xl">🇫🇷</div>
+          <span class="text-[10px] uppercase tracking-widest text-gray-500">COP 2021~2025</span>
+        </div>
+        <h3 class="text-xl font-bold mb-1">CEA</h3>
+        <p class="text-xs text-gray-500 mb-4">Contrat d'Objectifs et de Performance</p>
+        <div class="text-xs text-gray-300 space-y-1 leading-relaxed">
+          <div>· 4대 임무 (핵·신에너지·국방·기초)</div>
+          <div>· <b>다년 임무 협약</b> 체계</div>
+          <div>· 출연금 비중 약 <b class="text-neon-amber">70%</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison matrix -->
+    <div class="glass rounded-2xl p-6 md:p-8 reveal overflow-x-auto">
+      <h3 class="text-xl font-bold mb-5">한국-국제 거버넌스 비교 매트릭스</h3>
+      <table class="w-full text-sm min-w-[720px]">
+        <thead>
+          <tr class="border-b border-white/10 text-gray-400 text-xs uppercase tracking-widest">
+            <th class="text-left py-3 px-3 font-normal">항목</th>
+            <th class="text-left py-3 px-3 font-normal">🇩🇪 헬름홀츠</th>
+            <th class="text-left py-3 px-3 font-normal">🇯🇵 AIST</th>
+            <th class="text-left py-3 px-3 font-normal">🇫🇮 VTT</th>
+            <th class="text-left py-3 px-3 font-normal">🇫🇷 CEA</th>
+            <th class="text-left py-3 px-3 font-normal">🇰🇷 현행</th>
+            <th class="text-left py-3 px-3 font-normal text-neon-cyan">🇰🇷 Post-PBS 목표</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          <tr><td class="py-3 px-3 font-semibold">평가 주기</td><td class="py-3 px-3 text-gray-400">7년 PoF</td><td class="py-3 px-3 text-gray-400">5년 중장기</td><td class="py-3 px-3 text-gray-400">다년</td><td class="py-3 px-3 text-gray-400">5년 COP</td><td class="py-3 px-3 text-gray-400">연·과제별</td><td class="py-3 px-3 text-neon-cyan font-semibold">5년 임무협약</td></tr>
+          <tr><td class="py-3 px-3 font-semibold">평가 단계</td><td class="py-3 px-3 text-gray-400">2단계</td><td class="py-3 px-3 text-gray-400">5개년</td><td class="py-3 px-3 text-gray-400">자체</td><td class="py-3 px-3 text-gray-400">정부-기관</td><td class="py-3 px-3 text-gray-400">분산</td><td class="py-3 px-3 text-neon-cyan font-semibold">2단계 (NST+IAB)</td></tr>
+          <tr><td class="py-3 px-3 font-semibold">출연금 비중</td><td class="py-3 px-3 text-gray-400">70%</td><td class="py-3 px-3 text-gray-400">80%</td><td class="py-3 px-3 text-gray-400">50%</td><td class="py-3 px-3 text-gray-400">70%</td><td class="py-3 px-3 text-gray-400">50~65%</td><td class="py-3 px-3 text-neon-cyan font-semibold">80% (2030)</td></tr>
+          <tr><td class="py-3 px-3 font-semibold">자유 예산</td><td class="py-3 px-3 text-gray-400">약 10%</td><td class="py-3 px-3 text-gray-400">약 5%</td><td class="py-3 px-3 text-gray-400 font-bold">약 50%</td><td class="py-3 px-3 text-gray-400">약 15%</td><td class="py-3 px-3 text-gray-400">미확정</td><td class="py-3 px-3 text-neon-cyan font-semibold">20% (권고)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== SCENARIOS ====================== -->
+<section id="scenarios" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-purple uppercase mb-4">Ⅴ. 시나리오 분석</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">3대 <span class="gradient-text">시나리오</span></h2>
+      <p class="max-w-3xl text-gray-400">Post-PBS 정책의 미래는 정치 변화·인력 동향·기관 통폐합 압력 등 다양한 변수에 따라 결정됩니다. 확률은 institute-strategist의 정성 판단 기반 추정치로, 의사결정 보조 지표로만 활용되어야 합니다.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Optimistic -->
+      <div class="glass rounded-3xl p-8 border border-neon-green/20 card-hover reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-neon-green/15 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-6 h-6 text-neon-green"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-green">Optimistic</div>
+            <h3 class="text-2xl font-black">낙관</h3>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2 mb-4">
+          <span class="text-4xl font-black text-neon-green">25</span>
+          <span class="text-sm text-gray-400">% 확률</span>
+        </div>
+        <div class="prob-bar mb-6">
+          <span class="bg-gradient-to-r from-neon-green to-neon-cyan" data-width="25"></span>
+        </div>
+        <p class="text-sm text-gray-300 mb-5 leading-relaxed">정부 5년 단계 폐지 계획 충실 이행. 정권 교체에도 정책 계승.</p>
+        <ul class="text-xs text-gray-400 space-y-2">
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-green flex-shrink-0"></i> 출연금 비중 90% (2030)</li>
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-green flex-shrink-0"></i> 임무 클러스터 3개 정착</li>
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-green flex-shrink-0"></i> IAB 헬름홀츠형 표준 모델</li>
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-green flex-shrink-0"></i> 자유예산 20% 이상</li>
+        </ul>
+      </div>
+
+      <!-- Base case -->
+      <div class="glass-strong rounded-3xl p-8 border border-neon-cyan/30 glow-cyan card-hover reveal relative">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-neon-cyan to-neon-purple text-ink-900 text-[10px] font-black tracking-widest">BASE CASE</div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-neon-cyan/15 flex items-center justify-center">
+            <i data-lucide="target" class="w-6 h-6 text-neon-cyan"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-cyan">Base</div>
+            <h3 class="text-2xl font-black">기준</h3>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2 mb-4">
+          <span class="text-4xl font-black text-neon-cyan">50</span>
+          <span class="text-sm text-gray-400">% 확률</span>
+        </div>
+        <div class="prob-bar mb-6">
+          <span class="bg-gradient-to-r from-neon-cyan to-neon-purple" data-width="50"></span>
+        </div>
+        <p class="text-sm text-gray-300 mb-5 leading-relaxed">단계 폐지 진행되나 일부 정치적 절충(수탁 일부 잔존). <b class="text-neon-cyan">본 보고서 권고의 기본 전제</b>.</p>
+        <ul class="text-xs text-gray-400 space-y-2">
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-cyan flex-shrink-0"></i> 출연금 비중 80% (2030 목표)</li>
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-cyan flex-shrink-0"></i> 임무 협약 형식 도입</li>
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-cyan flex-shrink-0"></i> 시범기관 자원, 일부 한계 잔존</li>
+          <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-neon-cyan flex-shrink-0"></i> 임무 협약 법제화 추진</li>
+        </ul>
+      </div>
+
+      <!-- Pessimistic -->
+      <div class="glass rounded-3xl p-8 border border-neon-pink/20 card-hover reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-neon-pink/15 flex items-center justify-center">
+            <i data-lucide="trending-down" class="w-6 h-6 text-neon-pink"></i>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-neon-pink">Pessimistic</div>
+            <h3 class="text-2xl font-black">비관</h3>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2 mb-4">
+          <span class="text-4xl font-black text-neon-pink">25</span>
+          <span class="text-sm text-gray-400">% 확률</span>
+        </div>
+        <div class="prob-bar mb-6">
+          <span class="bg-gradient-to-r from-neon-pink to-neon-amber" data-width="25"></span>
+        </div>
+        <p class="text-sm text-gray-300 mb-5 leading-relaxed">정권 교체 등으로 PBS 폐지 후퇴. 임무 협약 시범 수준 정체.</p>
+        <ul class="text-xs text-gray-400 space-y-2">
+          <li class="flex gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-neon-pink flex-shrink-0"></i> 출연금 70% 정체</li>
+          <li class="flex gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-neon-pink flex-shrink-0"></i> 일부 기관 통폐합·축소 압력</li>
+          <li class="flex gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-neon-pink flex-shrink-0"></i> 인력 유출 가속</li>
+          <li class="flex gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-neon-pink flex-shrink-0"></i> 12대 정합성 입증 자료 사전 비축 필요</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Risk matrix -->
+    <div class="mt-12 glass rounded-2xl p-6 md:p-8 reveal">
+      <h3 class="text-xl font-bold mb-5">주요 리스크 매트릭스</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="risk-list"></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== ACTIONS ====================== -->
+<section id="actions" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-cyan uppercase mb-4">Ⅵ. 결론과 권고</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">이사회 <span class="gradient-text">의결 5항</span></h2>
+      <p class="max-w-3xl text-gray-400">이사회·기관장은 향후 6개월(2026 Q2~Q4) 안에 임무 클러스터 재편·IAB 신설·5년 임무 협약 시범·인사규정 개정·자율예산 배정을 완수해야 합니다.</p>
+    </div>
+
+    <!-- Board Resolutions -->
+    <div class="mb-16">
+      <h3 class="text-2xl font-bold mb-6 flex items-center gap-3 reveal">
+        <i data-lucide="vote" class="w-6 h-6 text-neon-cyan"></i>
+        이사회 의결 요청 5항
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3" id="board-actions"></div>
+    </div>
+
+    <!-- CEO Actions -->
+    <div class="mb-16">
+      <h3 class="text-2xl font-bold mb-6 flex items-center gap-3 reveal">
+        <i data-lucide="zap" class="w-6 h-6 text-neon-purple"></i>
+        기관장 즉시 추진 5항
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3" id="ceo-actions"></div>
+    </div>
+
+    <!-- Long-term -->
+    <div>
+      <h3 class="text-2xl font-bold mb-6 flex items-center gap-3 reveal">
+        <i data-lucide="rocket" class="w-6 h-6 text-neon-amber"></i>
+        중장기 과제 5항
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3" id="longterm-actions"></div>
+    </div>
+
+    <!-- Quarter roadmap -->
+    <div class="mt-16 glass-strong rounded-3xl p-8 md:p-10 reveal">
+      <h3 class="text-2xl font-bold mb-2">의사결정 우선순위 — 6개월 로드맵</h3>
+      <p class="text-sm text-gray-400 mb-8">기준 시나리오(50%) 기준 2030년 시점에서 KIST가 한국 출연연 Post-PBS 전환의 표준 모델로 자리매김하기 위한 5단계.</p>
+      <div class="space-y-4" id="quarter-list"></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== APPENDIX ====================== -->
+<section id="appendix" class="relative py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-16 reveal">
+      <div class="text-xs tracking-[0.4em] text-neon-green uppercase mb-4">부록</div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6">참고문헌 · <span class="gradient-text">약어집</span></h2>
+      <p class="max-w-3xl text-gray-400">본 보고서가 인용한 1차 출처와 사용된 약어를 한 화면에서 확인합니다. 모든 수치·인용은 출처 표기 형식 [기관·문서·일자·URL]을 따릅니다.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 mb-8" id="appendix-tabs">
+      <button class="tab-btn active px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-pane="refs">참고문헌 42건</button>
+      <button class="tab-btn px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-pane="abbr">약어집 35개</button>
+      <button class="tab-btn px-4 py-2 rounded-full border border-white/15 text-sm font-semibold" data-pane="files">원본 산출물</button>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-6 relative">
+      <i data-lucide="search" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+      <input id="appendix-search" type="text" placeholder="키워드 검색 (예: PBS, NSTC, AIST, 헬름홀츠...)" class="w-full pl-11 pr-4 py-3 rounded-xl glass border border-white/10 focus:border-neon-cyan focus:outline-none text-sm" />
+    </div>
+
+    <!-- References -->
+    <div id="pane-refs" class="space-y-2">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Abbreviations -->
+    <div id="pane-abbr" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Source files -->
+    <div id="pane-files" class="hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-lg bg-neon-cyan/15 flex items-center justify-center">
+              <i data-lucide="file-text" class="w-5 h-5 text-neon-cyan"></i>
+            </div>
+            <div>
+              <h3 class="font-bold">최종 보고서 v1.1</h3>
+              <p class="text-xs text-gray-500">A4 30페이지 · 약 30,000자</p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-400 mb-4">2026 국가전략기술 R&D 예산 배분과 Post-PBS 출연연 대응전략 — KIST 이사회 정책 보고서</p>
+          <code class="block text-xs text-gray-500 bg-black/30 rounded p-3 break-all">../보고서_2026_R&D_예산_PostPBS_대응전략.md</code>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-lg bg-neon-purple/15 flex items-center justify-center">
+              <i data-lucide="folder-open" class="w-5 h-5 text-neon-purple"></i>
+            </div>
+            <div>
+              <h3 class="font-bold">중간 산출물 (workspace)</h3>
+              <p class="text-xs text-gray-500">3 리서치 + 1 QA 보고서</p>
+            </div>
+          </div>
+          <div class="space-y-1 text-xs font-mono text-gray-400">
+            <div>01_policy_strategic_tech.md <span class="text-gray-600">· 10,174자</span></div>
+            <div>02_budget_2026.md <span class="text-gray-600">· 13,700자</span></div>
+            <div>03_strategy_response.md <span class="text-gray-600">· 11,318자</span></div>
+            <div>04_qa_report.md <span class="text-gray-600">· QA 검증</span></div>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-neon-amber/15 flex items-center justify-center">
+              <i data-lucide="users" class="w-5 h-5 text-neon-amber"></i>
+            </div>
+            <h3 class="font-bold">작성 — 5인 에이전트 팀</h3>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+            <div class="rounded-lg p-3 bg-white/5 border border-white/10">
+              <div class="font-bold text-neon-cyan mb-1">policy-researcher</div>
+              <div class="text-gray-500">정책 리서치</div>
+            </div>
+            <div class="rounded-lg p-3 bg-white/5 border border-white/10">
+              <div class="font-bold text-neon-green mb-1">budget-analyst</div>
+              <div class="text-gray-500">예산 분석</div>
+            </div>
+            <div class="rounded-lg p-3 bg-white/5 border border-white/10">
+              <div class="font-bold text-neon-amber mb-1">institute-strategist</div>
+              <div class="text-gray-500">출연연 전략</div>
+            </div>
+            <div class="rounded-lg p-3 bg-white/5 border border-white/10">
+              <div class="font-bold text-neon-purple mb-1">report-writer</div>
+              <div class="text-gray-500">통합·편집</div>
+            </div>
+            <div class="rounded-lg p-3 bg-white/5 border border-white/10">
+              <div class="font-bold text-neon-pink mb-1">qa-reviewer</div>
+              <div class="text-gray-500">검증·교정</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ====================== FOOTER ====================== -->
+<footer class="relative py-16 border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-neon-cyan via-neon-blue to-neon-purple flex items-center justify-center font-black text-ink-900">K</div>
+          <div>
+            <div class="font-bold">KIST 정책연구실</div>
+            <div class="text-xs text-gray-500">rd-policy-research-team</div>
+          </div>
+        </div>
+        <p class="text-sm text-gray-500 max-w-md leading-relaxed">2026 국가전략기술 R&D 예산 배분과 Post-PBS 출연연 대응전략 — KIST 이사회 정책 보고서 v1.1 (2026-05-27, QA CONDITIONAL PASS → 수정반영 후 PASS).</p>
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-widest text-gray-400 mb-4">1차 출처</div>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li>· 과학기술정보통신부 (msit.go.kr)</li>
+          <li>· 국가과학기술자문회의 (pacst.go.kr)</li>
+          <li>· NTIS · KISTEP</li>
+          <li>· 국회 본회의 2025-12-02</li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-widest text-gray-400 mb-4">참고문헌</div>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li>· 정책브리핑 156721759 (2025-08-22)</li>
+          <li>· 정책브리핑 148940472</li>
+          <li>· 「제1차 국가전략기술 육성 기본계획」</li>
+          <li>· Helmholtz · AIST · VTT · CEA 공식자료</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-8 border-t border-white/5 flex items-center justify-between flex-wrap gap-4">
+      <p class="text-xs text-gray-600">© 2026 KIST 정책연구실 — 본 자료는 내부 검토용(이사회 의결자료)입니다. 자료 기준일: 2026-05-27.</p>
+      <div class="flex items-center gap-3 text-xs text-gray-600">
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-neon-green"></span> QA Verified</span>
+        <span>·</span>
+        <span>v1.1</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ====================== SCRIPTS ====================== -->
+<script>
+/* =========================================================================
+ * Lucide icons
+ * ========================================================================= */
+lucide.createIcons();
+
+/* =========================================================================
+ * Particle network background
+ * ========================================================================= */
+(function particleBG() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const mouse = { x: -1000, y: -1000, active: false };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width = window.innerWidth * dpr;
+    H = canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.scale(dpr, dpr);
+    init();
+  }
+
+  function init() {
+    const count = Math.min(120, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.6 + 0.6,
+        h: Math.random() < 0.5 ? 190 : 270  // cyan or purple range
+      });
+    }
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    // draw particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = window.innerWidth;
+      if (p.x > window.innerWidth) p.x = 0;
+      if (p.y < 0) p.y = window.innerHeight;
+      if (p.y > window.innerHeight) p.y = 0;
+
+      // mouse attraction
+      if (mouse.active) {
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 160) {
+          p.x += dx / d * 0.5;
+          p.y += dy / d * 0.5;
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.h}, 90%, 65%, 0.75)`;
+      ctx.fill();
+    }
+
+    // draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 130) {
+          const alpha = (1 - d/130) * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          grad.addColorStop(0, `hsla(${a.h}, 90%, 65%, ${alpha})`);
+          grad.addColorStop(1, `hsla(${b.h}, 90%, 65%, ${alpha})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+
+      // mouse line
+      if (mouse.active) {
+        const dx = mouse.x - particles[i].x;
+        const dy = mouse.y - particles[i].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 180) {
+          const alpha = (1 - d/180) * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(0, 229, 255, ${alpha})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = true;
+  });
+  window.addEventListener('mouseleave', () => mouse.active = false);
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) {
+      mouse.x = e.touches[0].clientX;
+      mouse.y = e.touches[0].clientY;
+      mouse.active = true;
+    }
+  });
+
+  resize();
+  step();
+})();
+
+/* =========================================================================
+ * GSAP animations
+ * ========================================================================= */
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero title reveal
+gsap.to('.hero-title-line > span', {
+  y: 0,
+  duration: 1.1,
+  ease: 'expo.out',
+  stagger: 0.12,
+  delay: 0.1
+});
+
+// Reveal on scroll
+gsap.utils.toArray('.reveal').forEach((el) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 40 },
+    {
+      opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el, start: 'top 88%', toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Nav background on scroll
+const nav = document.getElementById('topnav');
+ScrollTrigger.create({
+  trigger: 'body',
+  start: '40 top',
+  end: 'bottom bottom',
+  onUpdate: (self) => {
+    if (self.scroll() > 20) {
+      nav.classList.add('glass-strong', 'shadow-2xl');
+    } else {
+      nav.classList.remove('glass-strong', 'shadow-2xl');
+    }
+  }
+});
+
+// Active nav link based on section
+const sections = ['summary', 'timeline', 'budget', 'postpbs', 'kist', 'scenarios', 'actions'];
+sections.forEach((id) => {
+  ScrollTrigger.create({
+    trigger: '#' + id,
+    start: 'top center',
+    end: 'bottom center',
+    onToggle: (self) => {
+      const link = document.querySelector(`.nav-link[href="#${id}"]`);
+      if (!link) return;
+      if (self.isActive) {
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    }
+  });
+});
+
+/* =========================================================================
+ * Counter animations
+ * ========================================================================= */
+document.querySelectorAll('[data-counter]').forEach((el) => {
+  const target = parseFloat(el.dataset.target);
+  const decimals = parseInt(el.dataset.decimals || '0');
+  const obj = { val: 0 };
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 92%',
+    onEnter: () => {
+      gsap.to(obj, {
+        val: target,
+        duration: 1.8,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = obj.val.toFixed(decimals);
+        }
+      });
+    }
+  });
+});
+
+/* =========================================================================
+ * Probability bars animation
+ * ========================================================================= */
+document.querySelectorAll('.prob-bar > span').forEach((bar) => {
+  ScrollTrigger.create({
+    trigger: bar,
+    start: 'top 88%',
+    onEnter: () => {
+      const w = bar.dataset.width;
+      setTimeout(() => bar.style.width = w + '%', 200);
+    }
+  });
+});
+
+/* =========================================================================
+ * Timeline content
+ * ========================================================================= */
+const timelineData = [
+  { date: '2025-07-29', tag: 'ZDNet 보도', title: 'PBS 30년 만의 폐지 공식화', desc: '출연연 \'연구성과중심제\' 30년 만에 폐지, "임무중심형" 전환 공식화', color: 'neon-amber' },
+  { date: '2025-08-17', tag: '전자신문', title: '종료 수탁과제 출연금 이관 구체화', desc: '"내년부터 종료 수탁과제 예산 기관별 사업에 투자" 정부안 구체화', color: 'neon-purple' },
+  { date: '2025-08-18', tag: '머니투데이', title: '5년간 2.5조원 출연금 이관 보도', desc: '출연연 정부수탁 재원의 출연금 이관 규모 공개', color: 'neon-purple' },
+  { date: '2025-08-22', tag: 'NSTC 전원회의', title: '2026 R&D 예산 35.3조 의결', desc: '대통령 주재, 출연연 출연금 4조원, 전략연구사업 5,000억 신설', color: 'neon-cyan', highlight: true },
+  { date: '2025-10-01', tag: '과기정통부 공청회', title: 'Post-PBS 정책방향(안) 발표', desc: '대전 국립중앙과학관, 구혁채 1차관. 인건비 출연금 35%→80% 로드맵', color: 'neon-cyan', highlight: true },
+  { date: '2025-10-24', tag: '국회 국정감사', title: 'PBS 완전 폐지 시 인건비 기본봉급 포함', desc: '정부 답변 — 인건비 안정화 방향성 확인', color: 'neon-green' },
+  { date: '2025-12-02', tag: '국회 본회의', title: '2026 정부예산 35.5조 확정', desc: '정부안 대비 +746억 증액 의결, 역대 최대 R&D 예산', color: 'neon-cyan', highlight: true },
+  { date: '2026-02', tag: '헤럴드경제', title: '62개 ISD(기관전략개발단) 가동', desc: '출연연 기관별 임무 재정의 작업 본격 착수', color: 'neon-pink' },
+  { date: '2026-05-27', tag: '보고서 작성일', title: '「출연연 혁신방안」 최종 확정 대기', desc: '본 보고서 자료 기준일. 부처 시행안 발표 시 §Ⅰ.4.1 보강 필요', color: 'neon-amber' }
+];
+
+const tl = document.getElementById('timeline-list');
+timelineData.forEach((d, i) => {
+  const left = i % 2 === 0;
+  const colorClass = d.color;
+  const item = document.createElement('div');
+  item.className = 'timeline-item relative md:grid md:grid-cols-2 md:gap-12 reveal';
+  item.innerHTML = `
+    <div class="${left ? 'md:order-1 md:text-right md:pr-8' : 'md:order-2 md:pl-8'} pl-12 md:pl-0">
+      <div class="timeline-content glass rounded-2xl p-5 border border-white/5 transition-all">
+        <div class="flex items-center gap-2 mb-2 ${left ? 'md:justify-end' : ''}">
+          <span class="text-xs font-bold text-${colorClass}">${d.date}</span>
+          <span class="text-[10px] uppercase tracking-widest text-gray-500 border border-white/10 px-2 py-0.5 rounded-full">${d.tag}</span>
+        </div>
+        <h4 class="font-bold mb-1 ${d.highlight ? 'text-' + colorClass : 'text-white'}">${d.title}</h4>
+        <p class="text-sm text-gray-400 leading-relaxed">${d.desc}</p>
+      </div>
+    </div>
+    <div class="absolute left-4 md:left-1/2 md:-translate-x-1/2 top-6">
+      <div class="timeline-dot w-3 h-3 rounded-full bg-${colorClass} ${d.highlight ? 'ring-4 ring-' + colorClass + '/20' : ''}"></div>
+    </div>
+    <div class="${left ? 'md:order-2' : 'md:order-1'} hidden md:block"></div>
+  `;
+  tl.appendChild(item);
+});
+// re-bind reveal animation for newly created timeline items
+gsap.utils.toArray('#timeline-list .reveal').forEach((el) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 30 },
+    { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 90%' }}
+  );
+});
+
+/* =========================================================================
+ * Charts (Chart.js)
+ * ========================================================================= */
+Chart.defaults.color = '#9ca3af';
+Chart.defaults.font.family = '"Pretendard Variable", Pretendard, sans-serif';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+const chartCtx = document.getElementById('mainChart').getContext('2d');
+const sideCtx = document.getElementById('sideChart').getContext('2d');
+
+function gradient(ctx, stops) {
+  const g = ctx.createLinearGradient(0, 0, 0, 360);
+  stops.forEach(([s, c]) => g.addColorStop(s, c));
+  return g;
+}
+
+const trendData = {
+  labels: ['2022', '2023', '2024', '2025', '2026'],
+  datasets: [
+    {
+      label: '정부 R&D 총예산',
+      data: [29.8, 30.7, 26.5, 29.6, 35.5],
+      borderColor: '#00e5ff',
+      backgroundColor: gradient(chartCtx, [[0, 'rgba(0,229,255,0.35)'], [1, 'rgba(0,229,255,0)']]),
+      borderWidth: 3,
+      pointRadius: 5,
+      pointBackgroundColor: '#0a0e1a',
+      pointBorderColor: '#00e5ff',
+      pointBorderWidth: 2,
+      tension: 0.4,
+      fill: true
+    },
+    {
+      label: '주요 R&D (NSTC 심의)',
+      data: [24.2, 24.66, 21.5, 24.8, 30.1],
+      borderColor: '#a855f7',
+      backgroundColor: gradient(chartCtx, [[0, 'rgba(168,85,247,0.25)'], [1, 'rgba(168,85,247,0)']]),
+      borderWidth: 3,
+      pointRadius: 5,
+      pointBackgroundColor: '#0a0e1a',
+      pointBorderColor: '#a855f7',
+      pointBorderWidth: 2,
+      tension: 0.4,
+      fill: true
+    }
+  ]
+};
+
+const fieldsData = {
+  labels: ['AI(직접)', '12대 AI', '차세대통신', 'AI반도체', '사이버보안', '반도체 원천', '양자(추정)'],
+  datasets: [{
+    label: '2026 예산 (조원)',
+    data: [2.3, 0.229, 0.255, 0.141, 0.119, 0.235, 0.10],
+    backgroundColor: [
+      'rgba(0,229,255,0.85)',
+      'rgba(0,229,255,0.55)',
+      'rgba(168,85,247,0.8)',
+      'rgba(168,85,247,0.55)',
+      'rgba(236,72,153,0.6)',
+      'rgba(59,130,246,0.75)',
+      'rgba(16,255,161,0.7)'
+    ],
+    borderRadius: 8,
+    borderSkipped: false
+  }]
+};
+
+const ministryData = {
+  labels: ['과기정통부(주요)', '산업부', '국방', '교육부', '중기부', '보건복지부', '우주항공청', '기후·에너지'],
+  datasets: [{
+    label: '2026 예산 (조원)',
+    data: [11.8, 6.16, 3.9, 3.0, 2.0, 1.12, 1.0, 1.45],
+    backgroundColor: 'rgba(0,229,255,0.7)',
+    borderRadius: 8,
+    borderSkipped: false
+  }, {
+    label: '2025 (비교)',
+    data: [9.7, 5.27, 3.2, 2.7, 1.74, 0.98, 0.7, 1.20],
+    backgroundColor: 'rgba(168,85,247,0.4)',
+    borderRadius: 8,
+    borderSkipped: false
+  }]
+};
+
+const pbsData = {
+  labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+  datasets: [
+    {
+      label: '출연금 (블록펀딩)',
+      data: [3.9, 4.4, 4.9, 5.4, 5.9, 6.4],
+      backgroundColor: 'rgba(0,229,255,0.85)',
+      borderRadius: 6
+    },
+    {
+      label: '정부수탁 (PBS)',
+      data: [2.5, 2.0, 1.5, 1.0, 0.5, 0],
+      backgroundColor: 'rgba(236,72,153,0.65)',
+      borderRadius: 6
+    }
+  ]
+};
+
+const sideYoY = {
+  labels: ['AI R&D', '재난안전', '중소벤처', '재생에너지', '국방', '12대 전략', '인력양성', '기초연구', '출연금'],
+  datasets: [{
+    label: 'YoY %',
+    data: [109, 20, 25.9, 23.8, 21.9, 26, 18.2, 15.6, 2.6],
+    backgroundColor: function(ctx) {
+      const v = ctx.raw;
+      if (v > 100) return 'rgba(236,72,153,0.85)';
+      if (v > 22) return 'rgba(168,85,247,0.85)';
+      if (v > 17) return 'rgba(0,229,255,0.85)';
+      if (v > 5) return 'rgba(16,255,161,0.7)';
+      return 'rgba(251,191,36,0.85)';
+    },
+    borderRadius: 4
+  }]
+};
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  interaction: { intersect: false, mode: 'index' },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: 'rgba(10,14,26,0.95)',
+      borderColor: 'rgba(0,229,255,0.3)',
+      borderWidth: 1,
+      padding: 12,
+      titleFont: { weight: 'bold', size: 13 },
+      bodyFont: { size: 12 },
+      cornerRadius: 8,
+      boxPadding: 6
+    }
+  },
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: { color: '#9ca3af' }
+    },
+    y: {
+      grid: { color: 'rgba(255,255,255,0.04)' },
+      ticks: { color: '#9ca3af' }
+    }
+  }
+};
+
+let mainChart = new Chart(chartCtx, {
+  type: 'line',
+  data: trendData,
+  options: baseOpts
+});
+
+let sideChart = new Chart(sideCtx, {
+  type: 'bar',
+  data: sideYoY,
+  options: {
+    ...baseOpts,
+    indexAxis: 'y',
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9ca3af' } },
+      y: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } }
+    }
+  }
+});
+
+// Tab switching
+document.querySelectorAll('#budget-tabs .tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#budget-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    const title = document.getElementById('chart-title');
+    const sub = document.getElementById('chart-sub');
+
+    mainChart.destroy();
+    if (tab === 'trend') {
+      title.textContent = '정부 R&D 총예산 5개년 추이';
+      sub.textContent = '2022 → 2026 · 단위: 조원 · −13.7% 충격 후 V자 반등';
+      mainChart = new Chart(chartCtx, { type: 'line', data: trendData, options: baseOpts });
+    } else if (tab === 'fields') {
+      title.textContent = '12대 전략기술 분야별 예산';
+      sub.textContent = '2026 · 단위: 조원 · 분야별 다수 부처 시행계획 미확정';
+      mainChart = new Chart(chartCtx, { type: 'bar', data: fieldsData, options: baseOpts });
+    } else if (tab === 'ministry') {
+      title.textContent = '부처별 R&D 예산 배분';
+      sub.textContent = '2025 vs 2026 · 단위: 조원 · 상위 8개 부처';
+      mainChart = new Chart(chartCtx, {
+        type: 'bar', data: ministryData,
+        options: { ...baseOpts, plugins: { ...baseOpts.plugins, legend: { display: true, position: 'top', labels: { color: '#9ca3af', boxWidth: 12 } } } }
+      });
+    } else if (tab === 'pbs') {
+      title.textContent = 'Post-PBS 5개년 전환 시뮬레이션';
+      sub.textContent = '출연금(블록펀딩) vs 정부수탁(PBS) · 단위: 조원 · 인건비 한정 100% (2030 목표)';
+      mainChart = new Chart(chartCtx, {
+        type: 'bar', data: pbsData,
+        options: {
+          ...baseOpts,
+          plugins: { ...baseOpts.plugins, legend: { display: true, position: 'top', labels: { color: '#9ca3af', boxWidth: 12 } } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: '#9ca3af' } },
+            y: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9ca3af' } }
+          }
+        }
+      });
+    }
+  });
+});
+
+/* =========================================================================
+ * PBS dependence bars
+ * ========================================================================= */
+const pbsBars = [
+  { name: 'KIST', sub: '한국과학기술연구원', funded: 65, pbs: 27, note: '출연금 상대적 우위 — 시범기관 자격' },
+  { name: 'KIGAM', sub: '한국지질자원연구원', funded: 60, pbs: 30, note: '자원·에너지 부처 수탁' },
+  { name: 'KAERI', sub: '한국원자력연구원', funded: 55, pbs: 35, note: '차세대원전 사업 비중↑' },
+  { name: 'KRIBB', sub: '한국생명공학연구원', funded: 55, pbs: 35, note: '첨단바이오 수탁 다수' },
+  { name: 'KIER', sub: '한국에너지기술연구원', funded: 50, pbs: 40, note: '재생에너지 수탁 다수' },
+  { name: 'KIMM', sub: '한국기계연구원', funded: 50, pbs: 40, note: '첨단로봇·제조 수탁' },
+  { name: 'KARI', sub: '한국항공우주연구원', funded: 25, pbs: 70, note: 'PBS 의존 상위 — 우주청 신설 변동' },
+  { name: 'KFE', sub: '한국핵융합에너지연구원', funded: 25, pbs: 70, note: 'PBS 의존 상위 — ITER 사업' },
+  { name: 'ETRI', sub: '한국전자통신연구원', funded: 18, pbs: 80, note: 'PBS 의존 최고 — ICT 수탁 다수' }
+];
+
+const pbsContainer = document.getElementById('pbs-bars');
+pbsBars.forEach((r) => {
+  const isKist = r.name === 'KIST';
+  const row = document.createElement('div');
+  row.className = 'group cursor-pointer';
+  row.innerHTML = `
+    <div class="flex items-center justify-between mb-1.5">
+      <div class="flex items-center gap-3">
+        <span class="font-bold ${isKist ? 'text-neon-cyan' : 'text-white'}">${r.name}</span>
+        <span class="text-xs text-gray-500">${r.sub}</span>
+        ${isKist ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30">시범기관</span>' : ''}
+      </div>
+      <div class="text-xs text-gray-500">출연금 ${r.funded}% · PBS ${r.pbs}%</div>
+    </div>
+    <div class="relative h-2.5 rounded-full bg-white/5 overflow-hidden">
+      <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-neon-cyan to-neon-blue rounded-full" style="width:${r.funded}%"></div>
+      <div class="absolute inset-y-0 bg-gradient-to-r from-neon-pink to-neon-amber rounded-r-full" style="left:${r.funded}%; width:${r.pbs}%"></div>
+    </div>
+    <p class="text-[11px] text-gray-500 mt-1.5 opacity-0 group-hover:opacity-100 transition">${r.note}</p>
+  `;
+  pbsContainer.appendChild(row);
+});
+
+/* =========================================================================
+ * 12 strategic technologies matrix
+ * ========================================================================= */
+const techMatrix = [
+  { name: 'AI반도체', kist: true, priority: '高', cluster: '① 디지털·AI' },
+  { name: '차세대통신', kist: true, priority: '中', cluster: '① 디지털·AI' },
+  { name: '양자', kist: true, priority: '中', cluster: '① 디지털·AI' },
+  { name: '첨단바이오', kist: true, priority: '高', cluster: '② 바이오·헬스' },
+  { name: '이차전지', kist: true, priority: '高', cluster: '③ 에너지·소재' },
+  { name: '수소', kist: true, priority: '中', cluster: '③ 에너지·소재' },
+  { name: '차세대원자력', kist: true, priority: '中', cluster: '③ 에너지·소재 (SMR 소재)' },
+  { name: '반도체·디스플레이', kist: false, priority: '-', cluster: '산업부·민간 주도' },
+  { name: '첨단모빌리티', kist: false, priority: '-', cluster: 'KATECH 주도' },
+  { name: '우주항공·해양', kist: false, priority: '-', cluster: 'KARI·KIOST' },
+  { name: '사이버보안', kist: false, priority: '-', cluster: 'KISA·국정원' },
+  { name: '첨단로봇·제조', kist: false, priority: '-', cluster: 'KIMM·KITECH' }
+];
+
+const tm = document.getElementById('tech-matrix');
+techMatrix.forEach((t, i) => {
+  const card = document.createElement('div');
+  card.className = `bento glass rounded-xl p-4 border ${t.kist ? 'border-neon-cyan/30' : 'border-white/5'} reveal`;
+  card.innerHTML = `
+    <div class="flex items-start justify-between mb-2">
+      <div class="text-xs text-gray-500">#${(i+1).toString().padStart(2, '0')}</div>
+      ${t.kist
+        ? `<span class="text-[10px] px-2 py-0.5 rounded-full ${t.priority==='高'?'bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30':'bg-neon-purple/15 text-neon-purple border border-neon-purple/30'}">${t.priority}</span>`
+        : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-gray-500 border border-white/10">비대상</span>`
+      }
+    </div>
+    <div class="font-bold text-sm mb-1 ${t.kist ? 'text-white' : 'text-gray-500'}">${t.name}</div>
+    <div class="text-[11px] text-gray-500">${t.cluster}</div>
+  `;
+  tm.appendChild(card);
+});
+
+/* =========================================================================
+ * Risk matrix
+ * ========================================================================= */
+const risks = [
+  { name: '정치 변화로 PBS 폐지 후퇴', impact: '高', prob: '中', desc: '정책 합의·국회 보고 강화, 임무 협약 법제화 추진' },
+  { name: '핵심 인력 유출 (대학·민간 이직)', impact: '高', prob: '中~高', desc: '인건비 안정화 신호 조기 발신, 임무 PI 트랙 신설' },
+  { name: '기관 통폐합 우려', impact: '中~高', prob: '中', desc: '임무 정의 명확화, 12대 분야 정합성 입증' },
+  { name: '기초연구 위축', impact: '高', prob: '中', desc: '출연금 내 기초연구 의무 비중 명시 (예: 20%)' },
+  { name: 'NST 공통행정 통합의 행정 공백', impact: '中', prob: '中~高', desc: '단계적 이관 일정·BCP 수립' },
+  { name: '수탁 의존도 80% 출연연 충격', impact: '高', prob: '高', desc: 'ETRI·KARI·KFE 사례 모니터링, KIST는 영향 제한적' },
+  { name: '민간수탁 위축 가능성', impact: '中', prob: '中', desc: '산업체 파트너십 강화, 기술이전 가속화' },
+  { name: '평가체계 부실로 도덕적 해이', impact: '高', prob: '中', desc: 'IAB 신설로 평가 객관성, 헬름홀츠형 2단계 평가' }
+];
+
+const riskList = document.getElementById('risk-list');
+risks.forEach((r) => {
+  const impactColor = r.impact === '高' ? 'text-neon-pink' : (r.impact.includes('中~高') ? 'text-neon-amber' : 'text-gray-300');
+  const card = document.createElement('div');
+  card.className = 'bento rounded-xl p-4 border border-white/5';
+  card.innerHTML = `
+    <div class="flex items-start justify-between mb-2 gap-3">
+      <h4 class="font-bold text-sm">${r.name}</h4>
+      <div class="flex gap-1.5 text-[10px] flex-shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-white/5 ${impactColor}">영향 ${r.impact}</span>
+        <span class="px-2 py-0.5 rounded-full bg-white/5 text-gray-400">발생 ${r.prob}</span>
+      </div>
+    </div>
+    <p class="text-xs text-gray-400">${r.desc}</p>
+  `;
+  riskList.appendChild(card);
+});
+
+/* =========================================================================
+ * Actions
+ * ========================================================================= */
+const boardActions = [
+  { num: 1, title: '임무 클러스터 3개 재편 승인', detail: '디지털·AI / 바이오·헬스 / 에너지·소재', time: '2026 Q3' },
+  { num: 2, title: 'IAB 신설 정관 개정', detail: '비상임이사 추가 검토', time: '2026 Q3~Q4' },
+  { num: 3, title: '5년 임무 협약 시범기관 자원', detail: '과기정통부·NST 협상 권한 부여', time: '2026 Q4' },
+  { num: 4, title: '임무 PI 권한 확대 인사규정 개정', detail: '장기·단기·융합 PI 트랙 분리', time: '2027 Q1' },
+  { num: 5, title: '융합임무사업 자율예산 5~10% 별도', detail: '출연금 내 자율 운영', time: '2027 Q1' }
+];
+
+const ceoActions = [
+  { num: 1, title: 'ISD 기관장 직속 격상', detail: '기획·예산·인사 부서장 포함', time: '2026 Q3' },
+  { num: 2, title: '종료 정부수탁 재원 이관 협상 자료', detail: '인건비 환산액 산출', time: '2026 Q3~Q4' },
+  { num: 3, title: '12대 정합성 매핑·임무 협약 초안', detail: '7개 분야 매핑', time: '2026 Q4' },
+  { num: 4, title: '인건비 안정화 공식 발표', detail: 'PBS 폐지 이후 안정성 보장', time: '2026 Q2' },
+  { num: 5, title: '내부 평가체계 정성평가 50% 시범', detail: '2027년 시범 운영', time: '2026 Q4' }
+];
+
+const longterm = [
+  { num: 1, title: '5년 임무 협약 1차 체결', detail: '헬름홀츠형 2단계 평가 자체 시범', time: '2028' },
+  { num: 2, title: '1차 중간평가 통과', detail: '자율 예산 비중 확대 협상', time: '2030' },
+  { num: 3, title: '임무 협약 법제화 추진', detail: '정치 변화 대비', time: '2027~2028' },
+  { num: 4, title: '민간·국제 자원 다각화 25%', detail: '프라운호퍼 모델 참고', time: '2030+' },
+  { num: 5, title: '다년 임무 협약 체제 안착', detail: '5년 → 7년 협약 (헬름홀츠형)', time: '2030+' }
+];
+
+function renderActions(containerId, items, accent) {
+  const c = document.getElementById(containerId);
+  items.forEach((a) => {
+    const el = document.createElement('div');
+    el.className = 'bento glass rounded-2xl p-5 reveal flex flex-col';
+    el.innerHTML = `
+      <div class="flex items-center justify-between mb-4">
+        <div class="w-9 h-9 rounded-lg bg-${accent}/15 flex items-center justify-center text-${accent} font-black">${a.num}</div>
+        <span class="text-[10px] uppercase tracking-widest text-gray-500">${a.time}</span>
+      </div>
+      <h4 class="font-bold text-sm mb-1.5 text-white leading-snug">${a.title}</h4>
+      <p class="text-xs text-gray-400 leading-relaxed">${a.detail}</p>
+    `;
+    c.appendChild(el);
+  });
+}
+renderActions('board-actions', boardActions, 'neon-cyan');
+renderActions('ceo-actions', ceoActions, 'neon-purple');
+renderActions('longterm-actions', longterm, 'neon-amber');
+
+/* =========================================================================
+ * Quarter roadmap
+ * ========================================================================= */
+const quarters = [
+  { q: '2026 Q2', title: '인건비 안정화 공식 발표', detail: '인력 유출 방지 신호 발신', color: 'neon-cyan' },
+  { q: '2026 Q3', title: 'ISD 기관장 직속 격상 + 임무 클러스터 3개 재편 의결', detail: '거버넌스 전환의 첫 단계', color: 'neon-purple' },
+  { q: '2026 Q3~Q4', title: 'IAB 신설 정관 개정 + 국제 위원 후보 접촉', detail: '평가 객관성 확보 인프라', color: 'neon-pink' },
+  { q: '2026 Q4', title: '5년 임무 협약 후보안 + 종료 정부수탁 재원 이관 협상 자료', detail: '과기정통부·NST 사전 협의', color: 'neon-amber' },
+  { q: '2027 Q1', title: '인사규정·평가체계 개편안 이사회 확정', detail: '2027년 시범 운영', color: 'neon-green' }
+];
+
+const ql = document.getElementById('quarter-list');
+quarters.forEach((q, i) => {
+  const el = document.createElement('div');
+  el.className = 'flex items-center gap-4 p-4 rounded-xl border border-white/5 hover:border-white/15 transition group';
+  el.innerHTML = `
+    <div class="flex-shrink-0 w-12 text-${q.color} font-black text-2xl">${i+1}</div>
+    <div class="flex-shrink-0 w-28 text-xs text-gray-400 font-mono">${q.q}</div>
+    <div class="flex-1 min-w-0">
+      <h4 class="font-bold text-white leading-snug">${q.title}</h4>
+      <p class="text-xs text-gray-500 mt-0.5">${q.detail}</p>
+    </div>
+    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600 group-hover:text-${q.color} flex-shrink-0 transition"></i>
+  `;
+  ql.appendChild(el);
+});
+lucide.createIcons();
+
+</script>
+
+</body>
+</html>

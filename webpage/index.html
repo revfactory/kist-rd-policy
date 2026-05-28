@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 국가전략기술 R&D & Post-PBS 전략 대시보드</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <!-- Canvas 배경 애니메이션 -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- 사이드 패널 및 탐색 바 -->
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fa-solid fa-atom"></i></span>
+                    <div class="logo-text">
+                        <h1>KIST R&D Policy</h1>
+                        <span>Post-PBS Dashboard</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active" data-tab="home">
+                        <a href="#home"><i class="fa-solid fa-chart-line"></i> <span>이사회 의결 요지</span></a>
+                    </li>
+                    <li data-tab="budget">
+                        <a href="#budget"><i class="fa-solid fa-coins"></i> <span>2026 R&D 예산 분석</span></a>
+                    </li>
+                    <li data-tab="post-pbs">
+                        <a href="#post-pbs"><i class="fa-solid fa-diagram-project"></i> <span>Post-PBS 영향 분석</span></a>
+                    </li>
+                    <li data-tab="kist-strategy">
+                        <a href="#kist-strategy"><i class="fa-solid fa-building-columns"></i> <span>KIST 특수 대응전략</span></a>
+                    </li>
+                    <li data-tab="simulator">
+                        <a href="#simulator"><i class="fa-solid fa-sliders"></i> <span>정책 시뮬레이터</span></a>
+                    </li>
+                    <li data-tab="benchmarks">
+                        <a href="#benchmarks"><i class="fa-solid fa-globe"></i> <span>글로벌 벤치마크</span></a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <span class="user-avatar"><i class="fa-solid fa-circle-user"></i></span>
+                    <div>
+                        <p class="user-name">이사회 의결 대시보드</p>
+                        <p class="user-role">KIST 정책연구실 v1.1</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-title">
+                    <span class="date-badge"><i class="fa-regular fa-calendar"></i> 자료 기준일: 2026-05-27</span>
+                    <h2 id="current-page-title">이사회 의결 요지</h2>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> 인쇄</button>
+                    <button class="btn btn-primary" id="btn-pdf-download"><i class="fa-solid fa-file-pdf"></i> PDF 다운로드</button>
+                    <a href="../보고서_2026_R&D_예산_PostPBS_대응전략.md" class="btn btn-secondary" target="_blank"><i class="fa-solid fa-file-lines"></i> 원문 보기 (MD)</a>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- 탭 1: 이사회 의결 요지 (Home) -->
+                <section id="tab-home" class="tab-panel active">
+                    <div class="hero-card">
+                        <div class="hero-overlay"></div>
+                        <div class="hero-content">
+                            <span class="tag-badge">Executive Summary</span>
+                            <h2>2026 국가전략기술 R&D 예산 배분과<br>Post-PBS 출연연 대응전략</h2>
+                            <p>
+                                2026년은 한국 국가 R&D 체계가 두 개의 거대한 구조 전환을 동시에 통과하는 분기점입니다. 
+                                예산 환경의 <strong>V자 반등 완성(35.5조 원)</strong>과 30년 만의 <strong>연구과제중심제도(PBS) 단계적 폐지</strong>가 결합된 역사적 전환기에 KIST의 생존과 초격차 도약을 위한 핵심 권고안을 제시합니다.
+                            </p>
+                            <div class="hero-stats">
+                                <div class="stat-item">
+                                    <span class="stat-val">35.5조</span>
+                                    <span class="stat-lbl">정부 R&D 예산 (역대 최대)</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-val">8.6조</span>
+                                    <span class="stat-lbl">12대 국가전략기술 예산 (+30%)</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-val">80%</span>
+                                    <span class="stat-lbl">2030년 출연금 인건비 목표</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 이사회 의결 핵심 결론 7가지 -->
+                    <h3 class="section-title"><i class="fa-solid fa-list-check"></i> R&D 대전환 핵심 결론</h3>
+                    <div class="grid-container cols-3">
+                        <div class="card glass-card hover-up">
+                            <div class="card-icon cyan"><i class="fa-solid fa-chart-line-up"></i></div>
+                            <h4>1. 예산 V자 반등 완성</h4>
+                            <p>정부 R&D 총예산 35.5조 원(+19.9%)으로 2024년 삭감 충격(-13.7%)을 완전히 복복하고 역대 최대 규모로 진입했습니다.</p>
+                        </div>
+                        <div class="card glass-card hover-up">
+                            <div class="card-icon purple"><i class="fa-solid fa-microchip"></i></div>
+                            <h4>2. 12대 전략기술 집중</h4>
+                            <p>전략기술 예산 8.6조 원(+30% YoY). 특히 AI 직접예산 109% 증액, 양자 50% 이상 증액 등 초격차 기술에 초집중 투자됩니다.</p>
+                        </div>
+                        <div class="card glass-card hover-up">
+                            <div class="card-icon green"><i class="fa-solid fa-shuffle"></i></div>
+                            <h4>3. Post-PBS 대전환</h4>
+                            <p>30년 만에 PBS 단계적 폐지 공식화. 인건비 출연금 비중을 2030년 80%로 상향하고 2026년 전략연구사업 5,000억 원이 신설됩니다.</p>
+                        </div>
+                        <div class="card glass-card hover-up">
+                            <div class="card-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                            <h4>4. KIST 7개 분야 정합성</h4>
+                            <p>KIST는 AI반도체, 바이오 등 12대 기술 중 최소 7개 정합성을 갖춘 종합기관으로서, Post-PBS 표준 모델 제시가 가능합니다.</p>
+                        </div>
+                        <div class="card glass-card hover-up">
+                            <div class="card-icon amber"><i class="fa-solid fa-bolt"></i></div>
+                            <h4>5. 단기 즉시 실행</h4>
+                            <p>기관장 직속 ISD 격상, 종료 수탁 재원 자기기관 이관 협상, 3대 임무 클러스터 개편안 등 단기 조치가 2026년 내 완수되어야 합니다.</p>
+                        </div>
+                        <div class="card glass-card hover-up">
+                            <div class="card-icon rose"><i class="fa-solid fa-shield-halved"></i></div>
+                            <h4>6. 중장기 헬름홀츠형 도입</h4>
+                            <p>5년 임무 협약(2028), 개별 센터 과학평가 및 연구영역 전략평가로 구성된 헬름홀츠형 2단계 평가 자체 시범 적용이 필요합니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="card glass-card border-left-danger alert-card">
+                        <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div>
+                            <h4>7. 핵심 리스크: 정권 교체 및 정치 변화 위험</h4>
+                            <p>시나리오 분석상 기준 시나리오(확률 50%)에서 정책이 성공하나, 비관 시나리오(25%)에서는 정치 변화로 인한 PBS 폐지 후퇴 리스크가 잔존합니다. 이사회는 <strong>임무 협약 법제화, 인건비 안정화 조기 신호 발신, 임무 PI 트랙 신설</strong>을 조속히 의결하여 대외 안전장치를 구축해야 합니다.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 탭 2: 2026 R&D 예산 정량 분석 -->
+                <section id="tab-budget" class="tab-panel">
+                    <div class="grid-container cols-2">
+                        <div class="card glass-card chart-card">
+                            <h4><i class="fa-solid fa-chart-area"></i> 정부 R&D 예산 5개년 추이 (조 원)</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-5year-trend"></canvas>
+                            </div>
+                            <div class="chart-note">
+                                <p><i class="fa-solid fa-info-circle"></i> 2024년 대폭 삭감(△4.6조) 후 2025~2026년에 걸쳐 극적인 V자 반등을 완성하여 역대 최고 35.5조 원에 도달했습니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card chart-card">
+                            <h4><i class="fa-solid fa-chart-pie"></i> 주요 전략기술 R&D 우선순위 증감률 (%)</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-tech-increase"></canvas>
+                            </div>
+                            <div class="chart-note">
+                                <p><i class="fa-solid fa-info-circle"></i> 정부 R&D 중 양자(+50% 이상)와 AI 직접 예산(+109% 급증) 등 차세대 핵심 기술 부문이 예산 증액을 선도하고 있습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-container cols-2 mt-4">
+                        <!-- 부처별 예산 배분 -->
+                        <div class="card glass-card">
+                            <h4 class="card-subtitle"><i class="fa-solid fa-table"></i> 2026년 R&D 부처별 재원 배분 (상위 부처)</h4>
+                            <div class="table-container">
+                                <table class="table-modern">
+                                    <thead>
+                                        <tr>
+                                            <th>부처명</th>
+                                            <th>2025 예산</th>
+                                            <th>2026 예산</th>
+                                            <th>YoY 증감</th>
+                                            <th>비중</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>과학기술정보통신부</strong></td>
+                                            <td>9.7조 (주요)</td>
+                                            <td><strong>11.8조 (주요) / 23.74조 (총)</strong></td>
+                                            <td class="text-success">+21.6% (주요)</td>
+                                            <td>33.4%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>산업통상자원부</strong></td>
+                                            <td>5.27조</td>
+                                            <td><strong>6.16조</strong></td>
+                                            <td class="text-success">+16.8%</td>
+                                            <td>17.3%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>방위사업청·국방부</strong></td>
+                                            <td>3.20조</td>
+                                            <td><strong>3.90조</strong></td>
+                                            <td class="text-success">+21.9%</td>
+                                            <td>11.0%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>교육부</strong></td>
+                                            <td>2.70조</td>
+                                            <td><strong>3.00조 (추정)</strong></td>
+                                            <td class="text-success">+11.0%</td>
+                                            <td>8.5%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>중소벤처기업부</strong></td>
+                                            <td>1.74조</td>
+                                            <td><strong>2.00조 (추정)</strong></td>
+                                            <td class="text-success">+15.0%</td>
+                                            <td>5.6%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>보건복지부</strong></td>
+                                            <td>0.98조</td>
+                                            <td><strong>1.12조</strong></td>
+                                            <td class="text-success">+13.9%</td>
+                                            <td>3.2%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 주요 출연연별 PBS 의존도 -->
+                        <div class="card glass-card">
+                            <h4 class="card-subtitle"><i class="fa-solid fa-scale-balanced"></i> 주요 출연연별 인건비 재원 구조 (2024 시점)</h4>
+                            <div class="table-container">
+                                <table class="table-modern">
+                                    <thead>
+                                        <tr>
+                                            <th>출연연명</th>
+                                            <th>출연금 비중</th>
+                                            <th>정부수탁(PBS) 의존도</th>
+                                            <th>PBS 민감도</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="highlight-row">
+                                            <td><strong>KIST (한국과학기술연구원)</strong></td>
+                                            <td><strong>약 65%</strong></td>
+                                            <td>약 27%</td>
+                                            <td><span class="badge badge-low">낮음 (유리)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>KAERI (한국원자력연구원)</td>
+                                            <td>약 55%</td>
+                                            <td>약 35%</td>
+                                            <td><span class="badge badge-medium">보통</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>KIMM (한국기계연구원)</td>
+                                            <td>약 50%</td>
+                                            <td>약 40%</td>
+                                            <td><span class="badge badge-medium">보통</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>KARI (한국항공우주연구원)</td>
+                                            <td>약 25%</td>
+                                            <td>약 70%</td>
+                                            <td><span class="badge badge-high">높음 (주의)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>KFE (한국핵융합에너지연구원)</td>
+                                            <td>약 25%</td>
+                                            <td>약 70%</td>
+                                            <td><span class="badge badge-high">높음 (주의)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>ETRI (한국전자통신연구원)</td>
+                                            <td>약 18%</td>
+                                            <td>약 80%</td>
+                                            <td><span class="badge badge-danger">극도로 높음</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="table-note mt-2">
+                                <p><i class="fa-solid fa-circle-info"></i> KIST는 타 기관 대비 높은 출연금 기본 비중(65%)을 확보하고 있어 Post-PBS 체제 전환 시 충격이 매우 적으며, 오히려 국가 임무형 시범사업 주도권 획득에 압도적으로 유리합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 탭 3: Post-PBS 영향 분석 -->
+                <section id="tab-post-pbs" class="tab-panel">
+                    <!-- 개편 6대 영역 -->
+                    <div class="card glass-card">
+                        <h3><i class="fa-solid fa-gears"></i> 과기정통부 Post-PBS 개편 6대 핵심 영역</h3>
+                        <p class="mb-4">2025년 10월 1일 공청회에서 공개된 「과학기술분야 출연연 정책방향(안)」의 실무적 요약입니다.</p>
+                        
+                        <div class="grid-container cols-3">
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-wallet"></i></div>
+                                <h5>재정구조 개편</h5>
+                                <p>종료 예정 수탁사업 예산을 5년간 점진적으로 <strong>전략연구사업 출연금</strong>으로 이관하여 인건비 출연금 비중을 2024년 35% → 2030년 80% 달성.</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+                                <h5>사업체계 신설</h5>
+                                <p>중장기·대형 임무 중심의 <strong>전략연구사업(2026년 5,000억 원 신설)</strong>과 기초 원천 역량을 확보하는 <strong>기본연구사업</strong>으로 출연연 사업 구조 재편.</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                                <h5>평가체계 통합</h5>
+                                <p>기관운영평가와 연구사업평가를 다년 단위(5년 임무 협약 주기)로 통합하여 복잡한 행정 부담 경감 및 정성평가 비중 확대.</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-user-tie"></i></div>
+                                <h5>우수 연구자 처우</h5>
+                                <p>기관별 대표 우수 연구자에 대해 연 최대 <strong>1.2억 원 규모의 상여금</strong>을 지급하고 초임연구자 최저 급여 수준을 대폭 상향 조정.</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-server"></i></div>
+                                <h5>행정·인프라 통합</h5>
+                                <p>특허·전산·조달 등 고비용 행정을 NST로 통합하고, 고성능 GPU 등 연구 컴퓨팅 자원의 25개 기관 연계 및 공동 활용망 구축.</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-compass"></i></div>
+                                <h5>임무 발굴 범부처화</h5>
+                                <p>부처 이기주의 방지를 위해 <strong>범부처 협의회</strong>를 운영하여 국가 필수 임무를 공동 기획·발굴하고 출연연에 임무 위탁.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SWOT 분석 -->
+                    <h3 class="section-title mt-4"><i class="fa-solid fa-compass-drafting"></i> 출연연 Post-PBS SWOT 매트릭스</h3>
+                    <div class="swot-matrix mt-2">
+                        <div class="swot-box swot-s">
+                            <div class="swot-title"><span>S</span> STRENGTHS (강점)</div>
+                            <ul>
+                                <li>30년간 축적된 고유 연구 영역 및 전문 원천기술</li>
+                                <li>25개 출연연 연계를 통한 대형 다학제 융합 연구 능력</li>
+                                <li>국가 최고 수준의 R&D 하드웨어 장비 및 핵심 인적 자원</li>
+                            </ul>
+                        </div>
+                        <div class="swot-box swot-w">
+                            <div class="swot-title"><span>W</span> WEAKNESSES (약점)</div>
+                            <ul>
+                                <li>PBS 체제 장기화로 인한 연구원의 단기 수주 지향성 체질화</li>
+                                <li>과제 다변화로 인한 과도한 연구행정(연구행정 인력 30%대 수준)</li>
+                                <li>기관 설립 미션과 현재 수행 과제 간의 괴리 발생</li>
+                            </ul>
+                        </div>
+                        <div class="swot-box swot-o">
+                            <div class="swot-title"><span>O</span> OPPORTUNITIES (기회)</div>
+                            <ul>
+                                <li>블록펀딩 확대로 안정적인 장기·기초연구 전념 환경 제공</li>
+                                <li>12대 전략기술 임무 협약 주도 시 국가 최상위 기구 격상</li>
+                                <li>공통 행정망 통합으로 일상 연구 몰입 시간의 획기적 증가</li>
+                            </ul>
+                        </div>
+                        <div class="swot-box swot-t">
+                            <div class="swot-title"><span>T</span> THREATS (위협)</div>
+                            <ul>
+                                <li>임무 미달성 또는 평가 강등 시 출연금의 직접적 대폭 삭감</li>
+                                <li>정권 교체 및 국정과제 변동 시 정책 일관성 후퇴 가능성</li>
+                                <li>부처 간 임무 조율 지연 시 출연금 예산 이관 정체 리스크</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 탭 4: KIST 특수 고려사항 & 대응전략 -->
+                <section id="tab-kist-strategy" class="tab-panel">
+                    <div class="grid-container cols-2">
+                        <div class="card glass-card">
+                            <h3>KIST 12대 전략기술 중 7개 분야 정합성</h3>
+                            <p class="mb-4">KIST는 다학제 종합연구소로서 12대 국가전략기술 중 <strong>최소 7개 분야</strong>에서 핵심 임무 협약의 잠재 후보입니다.</p>
+                            
+                            <div class="mapping-list">
+                                <div class="mapping-item">
+                                    <div class="mapping-tech">AI & AI반도체</div>
+                                    <div class="mapping-desc">협업지능 피지컬 AI SW 플랫폼 및 PIM·NPU 반도체 원천 설계 주도</div>
+                                </div>
+                                <div class="mapping-item">
+                                    <div class="mapping-tech">첨단바이오</div>
+                                    <div class="mapping-desc">합성생물학 원천 플랫폼 및 AI 신약 개발 플랫폼 기반 구축</div>
+                                </div>
+                                <div class="mapping-item">
+                                    <div class="mapping-tech">이차전지</div>
+                                    <div class="mapping-desc">고에너지 밀도 전고체 배터리 소재 및 전해질 선제 연구 기술 확보</div>
+                                </div>
+                                <div class="mapping-item">
+                                    <div class="mapping-tech">청정수소</div>
+                                    <div class="mapping-desc">수전해 그린수소 생산 핵심 소재 및 연료전지(SOFC) 전주기 기술 자립</div>
+                                </div>
+                                <div class="mapping-item">
+                                    <div class="mapping-tech">차세대통신 & 양자</div>
+                                    <div class="mapping-desc">양자과학기술 플래그십 사업 및 테라헤르츠 대역 양자통신 핵심 연구</div>
+                                </div>
+                                <div class="mapping-item">
+                                    <div class="mapping-tech">차세대원자력</div>
+                                    <div class="mapping-desc">혁신형 소형 모듈 원자로(i-SMR) 융합소재 및 폐기물 안전 제어 기술</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3대 임무 클러스터 재편안 -->
+                        <div class="card glass-card">
+                            <h3>KIST 3대 임무 클러스터 구조 재편안</h3>
+                            <p class="mb-4">12대 전략기술 매핑 결과를 바탕으로 기존 연구부서를 3대 대형 임무 클러스터로 집중 재편합니다.</p>
+                            
+                            <div class="accordion">
+                                <div class="accordion-item active">
+                                    <div class="accordion-header">
+                                        <h5><i class="fa-solid fa-brain"></i> 1. 디지털·AI 클러스터</h5>
+                                        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <p><strong>핵심 영역:</strong> 거대 AI 융합, NPU/PIM 하드웨어, 양자컴퓨팅 및 테라헤르츠 6G 통신망 구현.</p>
+                                        <p><strong>R&D 방향:</strong> KIST의 양자/반도체 강점과 인공지능 신기술의 하이브리드 연계를 통해 차세대 혁신 하드웨어 및 소프트웨어 생태계를 완성합니다.</p>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <div class="accordion-header">
+                                        <h5><i class="fa-solid fa-dna"></i> 2. 바이오·헬스 클러스터</h5>
+                                        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <p><strong>핵심 영역:</strong> 합성생물학, 차세대 유전자 치료제, AI 기반 신약 탐색 플랫폼 구축.</p>
+                                        <p><strong>R&D 방향:</strong> 한국형 AI 자율실험실을 통해 신약 후보 물질 발굴 기간을 기존 대비 70% 단축하고 감염병 대응 핵심 기술을 주도합니다.</p>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <div class="accordion-header">
+                                        <h5><i class="fa-solid fa-charging-station"></i> 3. 에너지·소재 클러스터</h5>
+                                        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <p><strong>핵심 영역:</strong> 전고체 배터리 극판 기술, 그린수소 수전해, 혁신 SMR 핵심 융합 소재 개발.</p>
+                                        <p><strong>R&D 방향:</strong> 탄소중립 실현을 극대화하기 위해 초격차 에너지 디바이스 및 고신뢰성 극한 환경 신소재 국산화를 담당합니다.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 이사회 의결 요청사항 5항 -->
+                    <div class="card glass-card mt-4 border-left-primary">
+                        <h3><i class="fa-solid fa-gavel"></i> 이사회 의결 요청 핵심 5대 사안</h3>
+                        <p class="mb-4">국가 R&D 거버넌스 변화에 신속 대응하여 KIST의 법적·재정적 주도권을 확보하기 위해 본 이사회의 승인이 시급한 안건입니다.</p>
+                        
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-badge">안건 1</div>
+                                <div class="timeline-panel">
+                                    <h5>임무 클러스터 3대 재편 승인 (2026 Q3)</h5>
+                                    <p>디지털·AI, 바이오·헬스, 에너지·소재 중심 조직 통폐합 및 임무 연계 정관 개정 승인.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-badge">안건 2</div>
+                                <div class="timeline-panel">
+                                    <h5>국제 자문위원회(IAB) 신설 정관 개정 (2026 Q3~Q4)</h5>
+                                    <p>평가 전문성 확보 및 글로벌 연구 영역 설정을 위해 해외 저명 석학 7인으로 구성된 IAB 신설안 의결.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-badge">안건 3</div>
+                                <div class="timeline-panel">
+                                    <h5>2026~2030 5개년 임무 협약 시범기관 자원 (2026 Q4)</h5>
+                                    <p>과기정통부와 5년 다년 계약을 맺는 시범기관 지위를 신청하고 예산 협상 권한을 ISD 단장에게 위임함.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-badge">안건 4</div>
+                                <div class="timeline-panel">
+                                    <h5>임무 책임연구자(PI) 권한 확대 인사규정 개정 (2027 Q1)</h5>
+                                    <p>연구실 단위 자율 예산 집행권 및 하위 연구인력 선발권 보장을 위한 인사 행정 규정 대폭 간소화.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-badge">안건 5</div>
+                                <div class="timeline-panel">
+                                    <h5>융합임무사업 자율예산 5~10% 별도 배정 (2027 Q1)</h5>
+                                    <p>정부 통제 밖의 모험형 창의 R&D를 위한 '기관장 자율 재량 출연금' 배정안 의결.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 탭 5: 정책 시뮬레이터 (WOW 요소) -->
+                <section id="tab-simulator" class="tab-panel">
+                    <div class="card glass-card">
+                        <h3><i class="fa-solid fa-gamepad"></i> Post-PBS 출연금 전환 및 리스크 시뮬레이터</h3>
+                        <p class="mb-4">정책 제수(변수)들을 조정하여 2030년 출연연의 재정 건전성, 연구 자율도, 그리고 기관별 충격 강도를 즉석에서 시뮬레이션하십시오.</p>
+                        
+                        <div class="simulator-layout">
+                            <!-- 컨트롤 슬라이더 -->
+                            <div class="sim-controls">
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>정부수탁 재원 출연금 이관율</span>
+                                        <strong id="val-transfer">60%</strong>
+                                    </div>
+                                    <input type="range" id="input-transfer" min="0" max="100" value="60" class="slider">
+                                    <div class="slider-ticks">
+                                        <span>0% (현행유지)</span>
+                                        <span>50%</span>
+                                        <span>100% (완전이관)</span>
+                                    </div>
+                                </div>
+
+                                <div class="control-group mt-4">
+                                    <div class="control-label">
+                                        <span>블록펀딩 자율 예산 비율</span>
+                                        <strong id="val-autonomy">10%</strong>
+                                    </div>
+                                    <input type="range" id="input-autonomy" min="0" max="50" value="10" class="slider">
+                                    <div class="slider-ticks">
+                                        <span>0% (완전통제)</span>
+                                        <span>25%</span>
+                                        <span>50% (연구자율)</span>
+                                    </div>
+                                </div>
+
+                                <div class="control-group mt-4">
+                                    <div class="control-label">
+                                        <span>정치적 일관성 및 국정과제 지지력</span>
+                                        <strong id="val-politics">70%</strong>
+                                    </div>
+                                    <input type="range" id="input-politics" min="10" max="100" value="70" class="slider">
+                                    <div class="slider-ticks">
+                                        <span>낮음 (정권교체)</span>
+                                        <span>보통</span>
+                                        <span>매우 안정</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 게이지 및 결과창 -->
+                            <div class="sim-results">
+                                <div class="metric-gauges">
+                                    <div class="gauge-box">
+                                        <span class="gauge-title">2030년 출연금 비중</span>
+                                        <div class="gauge-value" id="res-ratio">65%</div>
+                                        <div class="gauge-progress-bar">
+                                            <div class="bar-fill" id="fill-ratio" style="width: 65%;"></div>
+                                        </div>
+                                        <span class="gauge-goal" id="goal-status">목표 미달 (정부목표 80%)</span>
+                                    </div>
+
+                                    <div class="gauge-box">
+                                        <span class="gauge-title">특구기관 충격 강도</span>
+                                        <div class="gauge-value" id="res-shock">중간</div>
+                                        <div class="gauge-progress-bar">
+                                            <div class="bar-fill bg-orange" id="fill-shock" style="width: 50%;"></div>
+                                        </div>
+                                        <span class="gauge-goal">(ETRI·KARI 민감도)</span>
+                                    </div>
+
+                                    <div class="gauge-box">
+                                        <span class="gauge-title">연구 몰입도 지수</span>
+                                        <div class="gauge-value" id="res-immersion">72점</div>
+                                        <div class="gauge-progress-bar">
+                                            <div class="bar-fill bg-green" id="fill-immersion" style="width: 72%;"></div>
+                                        </div>
+                                        <span class="gauge-goal">행정경감 수준 지표</span>
+                                    </div>
+                                </div>
+
+                                <div class="sim-analysis-card">
+                                    <h5><i class="fa-solid fa-magnifying-glass-chart"></i> 시뮬레이션 분석 리포트</h5>
+                                    <p id="sim-feedback">
+                                        현재 이관율(60%) 조건에서는 2030년 출연금 비중이 65% 수준에 그쳐 정부의 공식 정책 목표치인 80%에 미달합니다. 
+                                        예산 이관 가속화와 함께 부처 간 협의체를 즉시 확대해야 합니다.
+                                    </p>
+                                    <div class="sim-verdict" id="sim-verdict">
+                                        <span>평가 등급:</span>
+                                        <span class="verdict-grade grade-warning" id="verdict-text">전환 지연 위험</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 탭 6: 글로벌 벤치마크 -->
+                <section id="tab-benchmarks" class="tab-panel">
+                    <div class="card glass-card">
+                        <h3><i class="fa-solid fa-earth-americas"></i> 선진국 주요 국가연구기관 거버넌스 벤치마킹</h3>
+                        <p class="mb-4">Post-PBS 전환에 참조한 독일, 일본, 핀란드, 프랑스의 최고 과학기술 연구기관 재정·평가 구조 분석 결과입니다.</p>
+
+                        <div class="grid-container cols-4">
+                            <!-- 독일 헬름홀츠 -->
+                            <div class="card glass-card benchmark-card hover-up">
+                                <div class="bench-header">
+                                    <span class="flag-icon"><i class="fa-solid fa-circle-nodes text-success"></i> 독일</span>
+                                    <h4>헬름홀츠PoF</h4>
+                                </div>
+                                <div class="bench-body">
+                                    <div class="bench-meta">
+                                        <span>출연금 비중</span>
+                                        <strong>약 70%</strong>
+                                    </div>
+                                    <div class="bench-meta mt-2">
+                                        <span>평가 주기</span>
+                                        <strong>7년 단위</strong>
+                                    </div>
+                                    <p class="bench-desc">
+                                        19개 센터의 독립성을 살리되 '6대 연구 영역 프로그램' 단위 펀딩을 통해 <strong>2단계 평가(센터 과학평가 + 연구 영역 전략평가)</strong> 체제로 국가 연구를 일관성 있게 관리합니다.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 일본 AIST -->
+                            <div class="card glass-card benchmark-card hover-up">
+                                <div class="bench-header">
+                                    <span class="flag-icon"><i class="fa-solid fa-circle-nodes text-danger"></i> 일본</span>
+                                    <h4>AIST 6기</h4>
+                                </div>
+                                <div class="bench-body">
+                                    <div class="bench-meta">
+                                        <span>출연금 비중</span>
+                                        <strong>약 80%</strong>
+                                    </div>
+                                    <div class="bench-meta mt-2">
+                                        <span>평가 주기</span>
+                                        <strong>5년 단위</strong>
+                                    </div>
+                                    <p class="bench-desc">
+                                        경제산업성 고시 하에 **2025년 4월 제6기 중장기목표** 시행. 탄소중립(CCUS), 공급망 강화 등 사회적 난제 해결에 집중하며, 연구성과 사회 환류를 위해 **실장연구센터**를 전격 신설했습니다.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 핀란드 VTT -->
+                            <div class="card glass-card benchmark-card hover-up">
+                                <div class="bench-header">
+                                    <span class="flag-icon"><i class="fa-solid fa-circle-nodes text-primary"></i> 핀란드</span>
+                                    <h4>VTT 그랜트</h4>
+                                </div>
+                                <div class="bench-body">
+                                    <div class="bench-meta">
+                                        <span>출연금 비중</span>
+                                        <strong>약 50%</strong>
+                                    </div>
+                                    <div class="bench-meta mt-2">
+                                        <span>자유도</span>
+                                        <strong>50% 자율운영</strong>
+                                    </div>
+                                    <p class="bench-desc">
+                                        정부 기본 교부금은 50% 수준이나, 이 자금 전액을 기관이 자체 수립한 미래 전략 및 핵심 역량 배양(전략적 자유 예산)에 투입하여 최고의 유연성과 실용 사업을 전개합니다.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 프랑스 CEA -->
+                            <div class="card glass-card benchmark-card hover-up">
+                                <div class="bench-header">
+                                    <span class="flag-icon"><i class="fa-solid fa-circle-nodes text-info"></i> 프랑스</span>
+                                    <h4>CEA COP</h4>
+                                </div>
+                                <div class="bench-body">
+                                    <div class="bench-meta">
+                                        <span>출연금 비중</span>
+                                        <strong>약 70%</strong>
+                                    </div>
+                                    <div class="bench-meta mt-2">
+                                        <span>계약 방식</span>
+                                        <strong>다년 성과 계약</strong>
+                                    </div>
+                                    <p class="bench-desc">
+                                        에너지, 국방, 정보 등 4대 안보 임무에 매핑하여 정부와 **다년 목표·성과 계약(COP)**을 체결합니다. 철저히 국가 전략에 종속되며 임무 완수 시 예산을 안정적으로 확보합니다.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 국제 비교 종합 표 -->
+                    <div class="card glass-card mt-4">
+                        <h4><i class="fa-solid fa-table-list"></i> 국가별 혁신 거버넌스 팩트 매트릭스</h4>
+                        <div class="table-container mt-2">
+                            <table class="table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>평가 항목</th>
+                                        <th>독일 헬름홀츠</th>
+                                        <th>일본 AIST</th>
+                                        <th>핀란드 VTT</th>
+                                        <th>프랑스 CEA</th>
+                                        <th>한국 (Post-PBS)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>지배구조</strong></td>
+                                        <td>19개 센터 연합회</td>
+                                        <td>통합 독립행정법인</td>
+                                        <td>통합 국유 유한회사</td>
+                                        <td>통합 원자력·대체청</td>
+                                        <td><strong>25개 출연연 연합 (NST)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>주요 재원</strong></td>
+                                        <td>연방 90% + 주정부 10%</td>
+                                        <td>기본 교부금 80%</td>
+                                        <td>기본 그랜트 50% + 외부</td>
+                                        <td>정부 국가 임무 출연 70%</td>
+                                        <td><strong>인건비 출연금 80% 목표</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>평가 성격</strong></td>
+                                        <td>영역 단위 전략 평가</td>
+                                        <td>사회문제 해결 성과</td>
+                                        <td>전략 역량 자율 달성도</td>
+                                        <td>전략 계약(COP) 완수도</td>
+                                        <td><strong>5년 단위 임무 협약</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>연구 자율권</strong></td>
+                                        <td>중 (프로그램 제한)</td>
+                                        <td>중 (사회 이슈 지향)</td>
+                                        <td>상 (전략 교부 자율)</td>
+                                        <td>하 (국방·안보 통제)</td>
+                                        <td><strong>중 (임무 클러스터 연계)</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
